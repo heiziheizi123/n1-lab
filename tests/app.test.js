@@ -1,0 +1,138 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(new URL('../index.html', `file://${__filename}`), 'utf8');
+const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
+  .map(match => match[1])
+  .filter(Boolean);
+
+function createApp() {
+  const elements = new Map();
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, { id, innerHTML: '', value: '', hidden: false });
+    return elements.get(id);
+  };
+  const storage = new Map();
+  const context = {
+    console,
+    structuredClone,
+    Math,
+    Date,
+    JSON,
+    Blob,
+    confirm: () => true,
+    alert: () => {},
+    setInterval: () => 1,
+    clearInterval: () => {},
+    setTimeout: () => 1,
+    localStorage: {
+      getItem: key => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+      removeItem: key => storage.delete(key)
+    },
+    URL: { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} },
+    document: {
+      getElementById: element,
+      createElement: () => ({ click() {} })
+    },
+    window: { scrollTo() {} }
+  };
+  context.window.window = context.window;
+  context.window.localStorage = context.localStorage;
+  vm.createContext(context);
+  vm.runInContext(`${scripts[0]}\n;globalThis.__app={Q,state:()=>state,session:()=>session,page:()=>page,startPractice,startWrong,choose,check,next,startExam,finishExam,go,availableIds,addCloudQuestions,shuffled,fullOrder};`, context);
+  return { ...context.__app, elements, storage };
+}
+
+test('all inline JavaScript compiles', () => {
+  scripts.forEach(script => assert.doesNotThrow(() => new Function(script)));
+});
+
+test('learner page is public and keeps admin authentication separate', () => {
+  assert.doesNotMatch(html, /id="n1-auth"|signInWithPassword|n1-logout/);
+  assert.match(html, /无需登录/);
+  assert.match(html, /本机自动保存/);
+  assert.match(fs.readFileSync(new URL('../admin.html', `file://${__filename}`), 'utf8'), /getUser\(\)/);
+});
+
+test('practice flow records answers and updates wrong-book state', () => {
+  const app = createApp();
+  app.startPractice('vocab');
+  const session = app.session();
+  assert.equal(session.mode, 'practice');
+  const id = session.ids[0];
+  const q = app.Q[id];
+  const correctIndex = q.slice(3, 7).indexOf(q[7]);
+  const wrongIndex = (correctIndex + 1) % 4;
+  app.choose(wrongIndex);
+  app.check();
+  assert.equal(app.state().history.length, 1);
+  assert.equal(app.state().history[0].ok, false);
+  assert.ok(app.state().wrong.includes(id));
+  assert.ok(app.storage.has('n1lab-v01'));
+});
+
+test('exam flow produces a result and persists exam history', () => {
+  const app = createApp();
+  app.startExam();
+  const session = app.session();
+  assert.equal(session.mode, 'exam');
+  const id = session.ids[0];
+  const q = app.Q[id];
+  session.answers[id] = q.slice(3, 7).indexOf(q[7]);
+  app.finishExam();
+  assert.equal(app.state().examHistory.length, 1);
+  assert.equal(app.state().examHistory[0].total, session.ids.length);
+});
+
+test('approved cloud questions can extend the local question pool', () => {
+  const app = createApp();
+  const before = app.availableIds().length;
+  app.addCloudQuestions([{ id: 12345, category: 'grammar', subtype: '文法', stem: '例文（　）。', choices: ['A', 'B', 'C', 'D'], answer_index: 2, explanation: '说明' }]);
+  assert.equal(app.availableIds().length, before + 1);
+});
+
+test('reviewing a wrong answer correctly removes it from the wrong book', () => {
+  const app = createApp();
+  app.startPractice('grammar');
+  const firstSession = app.session();
+  const id = firstSession.ids[0];
+  const q = app.Q[id];
+  const correctIndex = q.slice(3, 7).indexOf(q[7]);
+  app.choose((correctIndex + 1) % 4);
+  app.check();
+  assert.ok(app.state().wrong.includes(id));
+  app.go('wrong');
+  app.startWrong();
+  const review = app.session();
+  review.pos = review.ids.indexOf(id);
+  app.choose(correctIndex);
+  app.check();
+  assert.ok(!app.state().wrong.includes(id));
+});
+
+test('structured ordering metadata remains machine-verifiable', () => {
+  const app = createApp();
+  const q = ['grammar', '文の組み立て', '私は ＿＿ ＿＿ ★ ＿＿。', 'ことを', '彼が', '知っていた', '来る', 'ことを', '解说\n[[N1_ORDER_V1:["彼が","来る","ことを","知っていた"]]]'];
+  assert.deepEqual(Array.from(app.fullOrder(q)), [1, 3, 0, 2]);
+});
+
+test('navigation clears an active non-exam practice session', () => {
+  const app = createApp();
+  app.startPractice('reading');
+  assert.ok(app.session());
+  app.go('stats');
+  assert.equal(app.session(), null);
+  assert.equal(app.page(), 'stats');
+});
+
+test('mobile controls and tactile button feedback are present', () => {
+  assert.match(html, /position:fixed;left:0;right:0;bottom:0/);
+  assert.match(html, /button:active:not\(:disabled\)/);
+  assert.match(html, /tap-pulse/);
+  assert.match(html, /aria-current/);
+  assert.match(html, /prefers-reduced-motion/);
+});
+
