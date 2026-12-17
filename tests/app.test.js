@@ -67,10 +67,14 @@ test('practice flow records answers and updates wrong-book state', () => {
   const correctIndex = q.slice(3, 7).indexOf(q[7]);
   const wrongIndex = (correctIndex + 1) % 4;
   app.choose(wrongIndex);
+  assert.match(app.elements.get('app').innerHTML, /choice selected/);
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /提交答案<\/button>\s*<button[^>]+disabled/);
   app.check();
   assert.equal(app.state().history.length, 1);
   assert.equal(app.state().history[0].ok, false);
   assert.ok(app.state().wrong.includes(id));
+  assert.match(app.elements.get('app').innerHTML, /回答错误/);
+  assert.match(app.elements.get('app').innerHTML, /下一题/);
   assert.ok(app.storage.has('n1lab-v01'));
 });
 
@@ -130,9 +134,14 @@ test('navigation clears an active non-exam practice session', () => {
 
 test('mobile controls and tactile button feedback are present', () => {
   assert.match(html, /position:fixed;left:0;right:0;bottom:0/);
+  assert.match(html, /justify-items:center/);
+  assert.match(html, /\.nav span\{font-size:10px/);
   assert.match(html, /button:active:not\(:disabled\)/);
   assert.match(html, /tap-pulse/);
   assert.match(html, /aria-current/);
+  assert.match(html, /id="n1-load-status" role="status" aria-live="polite"/);
+  assert.match(html, /label for="nickname"/);
+  assert.match(html, /label for="importfile"/);
   assert.match(html, /prefers-reduced-motion/);
 });
 
