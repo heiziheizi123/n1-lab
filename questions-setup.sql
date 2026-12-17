@@ -15,7 +15,8 @@ create table if not exists public.questions (
 create index if not exists questions_approved_category_idx on public.questions(status,category);
 alter table public.questions enable row level security;
 drop policy if exists "authenticated read approved questions" on public.questions;
-create policy "authenticated read approved questions" on public.questions for select to authenticated using (status='approved');
+drop policy if exists "public read approved questions" on public.questions;
+create policy "public read approved questions" on public.questions for select to anon, authenticated using (status='approved');
 -- No client-side INSERT, UPDATE, DELETE policies: manage questions in Supabase SQL Editor.
 -- Example (original demonstration item):
 insert into public.questions(category,subtype,stem,choices,answer_index,explanation,difficulty,status)
