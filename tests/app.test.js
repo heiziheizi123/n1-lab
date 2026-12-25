@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(new URL('../index.html', `file://${__filename}`), 'utf8');
+const enhancementScript = fs.readFileSync(new URL('../assets/enhancements.js', `file://${__filename}`), 'utf8');
 const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
   .map(match => match[1])
   .filter(Boolean);
@@ -11,7 +12,7 @@ const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)]
 function createApp() {
   const elements = new Map();
   const element = id => {
-    if (!elements.has(id)) elements.set(id, { id, innerHTML: '', value: '', hidden: false });
+    if (!elements.has(id)) elements.set(id, { id, innerHTML: '', value: '', hidden: false, style: { setProperty() {}, removeProperty() {}, cssText: '' }, dataset: {}, remove() { this.hidden = true; } });
     return elements.get(id);
   };
   const storage = new Map();
@@ -34,20 +35,25 @@ function createApp() {
     },
     URL: { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} },
     document: {
+      hidden: false,
       getElementById: element,
-      createElement: () => ({ click() {} })
+      createElement: () => ({ click() {}, style: { setProperty() {}, removeProperty() {}, cssText: '' } }),
+      querySelector: () => ({ setAttribute() {} }),
+      addEventListener() {},
+      body: { dataset: {}, style: { setProperty() {}, removeProperty() {} } },
+      documentElement: { style: { setProperty() {} } }
     },
-    window: { scrollTo() {} }
+    window: { scrollTo() {}, addEventListener() {} }
   };
   context.window.window = context.window;
   context.window.localStorage = context.localStorage;
   vm.createContext(context);
-  vm.runInContext(`${scripts[0]}\n;globalThis.__app={Q,state:()=>state,session:()=>session,page:()=>page,startPractice,startWrong,choose,check,next,startExam,finishExam,go,availableIds,addCloudQuestions,shuffled,fullOrder};`, context);
-  return { ...context.__app, elements, storage };
+  vm.runInContext(`${scripts[0]}\n${enhancementScript}\n;globalThis.__app={Q,state:()=>state,session:()=>session,page:()=>page,startPractice,startWrong,choose,check,next,startExam,finishExam,go,availableIds,addCloudQuestions,shuffled,fullOrder};`, context);
+  return { ...context.__app, elements, storage, enhancements: context.n1Enhancements, context };
 }
 
-test('all inline JavaScript compiles', () => {
-  scripts.forEach(script => assert.doesNotThrow(() => new Function(script)));
+test('all inline and enhancement JavaScript compiles', () => {
+  [...scripts, enhancementScript].forEach(script => assert.doesNotThrow(() => new Function(script)));
 });
 
 test('learner page is public and keeps admin authentication separate', () => {
@@ -130,6 +136,64 @@ test('navigation clears an active non-exam practice session', () => {
   app.go('stats');
   assert.equal(app.session(), null);
   assert.equal(app.page(), 'stats');
+});
+
+test('exam accuracy is separated by answer year and July-December month', () => {
+  const app = createApp();
+  app.state().history = [
+    { day: '2026-07-05', ok: true }, { day: '2026-07-20', ok: false },
+    { day: '2026-12-06', ok: true }, { day: '2025-11-30', ok: false },
+    { day: '2026-06-30', ok: true }, { day: 'bad-date', ok: true }, { ok: true }
+  ];
+  const groups = app.enhancements.examAccuracyGroups();
+  assert.deepEqual(JSON.parse(JSON.stringify(Array.from(groups, ([key, rows]) => [key, app.enhancements.accuracy(rows)]))), [
+    ['2026-12', { total: 1, ok: 1, rate: 100 }],
+    ['2026-07', { total: 2, ok: 1, rate: 50 }],
+    ['2025-11', { total: 1, ok: 0, rate: 0 }]
+  ]);
+  assert.equal(app.enhancements.accuracy([]).rate, null);
+});
+
+test('study time unlocks glass at 10h, y2k at 11h and custom at 15h', () => {
+  const app = createApp();
+  assert.equal(app.enhancements.activeTheme(), 'light');
+  app.state().studySeconds = 10 * 3600;
+  assert.equal(app.enhancements.unlocked('glass'), true);
+  assert.equal(app.enhancements.unlocked('y2k'), false);
+  app.state().studySeconds = 11 * 3600;
+  assert.equal(app.enhancements.unlocked('y2k'), true);
+  assert.equal(app.enhancements.unlocked('custom'), false);
+  app.state().studySeconds = 15 * 3600;
+  assert.equal(app.enhancements.unlocked('custom'), true);
+  app.state().settings.theme = 'custom';
+  assert.equal(app.enhancements.activeTheme(), 'custom');
+});
+
+test('daily study time and natural-language custom decoration persist automatically', () => {
+  const app = createApp();
+  app.context.describeTheme('改成温柔的粉色，加一点梦幻星星 #345678');
+  const custom = app.enhancements.customTheme();
+  assert.equal(custom.a, '#ffe3ef');
+  assert.equal(custom.accent, '#345678');
+  assert.ok(custom.stickers.includes('⭐'));
+  assert.ok(app.storage.get('n1lab-v01').includes('customTheme'));
+  app.context.document.hidden = true;
+  const before = app.enhancements.totalSeconds();
+  app.context.tickStudy();
+  assert.equal(app.enhancements.totalSeconds(), before);
+});
+
+test('calendar, daily encouragement and themed assets are wired into the page', () => {
+  const app = createApp();
+  app.go('calendar');
+  assert.match(app.elements.get('app').innerHTML, /学习日历/);
+  assert.match(app.elements.get('app').innerHTML, /当日有效学习时长/);
+  app.go('home');
+  assert.match(app.elements.get('app').innerHTML, /每日鼓励/);
+  app.go('settings');
+  assert.match(app.elements.get('app').innerHTML, /DIY 装饰工作台|累计学习 15 小时后解锁/);
+  assert.match(html, /assets\/enhancements.css/);
+  assert.match(html, /assets\/enhancements.js/);
 });
 
 test('mobile controls and tactile button feedback are present', () => {

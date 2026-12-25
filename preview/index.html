@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<meta charset="utf-8">
+<meta content="width=device-width,initial-scale=1" name="viewport">
+<title>N1 LAB · 玻璃 & DIY 预览</title>
+<style>
+:root{
+  --bg:#f3efe8; --panel:#fffdf9; --ink:#2f2a26; --muted:#8a7f76;
+  --line:#e7dfd3; --accent:#c95a30; --accent-soft:#fdece2; --green:#4a9a72;
+  --shadow:0 10px 40px rgba(90,62,38,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans SC",system-ui,sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:18px 28px;border-bottom:1px solid var(--line);background:var(--panel);
+}
+.topbar .brand{font-family:Georgia,"Songti SC",serif;font-size:22px;letter-spacing:.5px}
+.topbar .brand small{font-family:inherit;font-size:11px;letter-spacing:2px;color:var(--muted);display:block}
+.topbar .hint{color:var(--muted);font-size:12px}
+.wrap{
+  max-width:1180px;margin:28px auto;padding:0 24px 60px;
+  display:grid;grid-template-columns:400px 1fr;gap:32px;align-items:start;
+}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.phone-stage{order:-1}}
+
+/* ===== 控制台 ===== */
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:20px;box-shadow:var(--shadow);margin-bottom:18px;
+}
+.panel h2{
+  margin:0 0 4px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;
+}
+.panel h2 .num{font-family:Georgia,serif;font-size:12px;color:var(--accent);letter-spacing:1px}
+.panel .desc{color:var(--muted);font-size:12px;margin:0 0 16px}
+.mode-tabs{display:flex;gap:8px;margin-bottom:18px}
+.mode-tab{
+  flex:1;padding:10px;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg);color:var(--muted);font-weight:600;font-size:13px;transition:.18s;
+}
+.mode-tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field>label,.field .lab{display:block;font-size:12px;font-weight:700;margin-bottom:8px;color:var(--ink)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  padding:9px 14px;border-radius:10px;font-size:12px;font-weight:600;transition:.16s;
+}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.soft{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+input[type=text],textarea{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);outline:none;
+}
+input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:56px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.range-val{float:right;font-weight:600;color:var(--accent)}
+.thumb-strip{display:flex;gap:8px;align-items:center;margin-top:10px}
+.thumb{
+  width:56px;height:56px;border-radius:10px;object-fit:cover;border:1px solid var(--line);
+}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swatch{
+  border:2px solid var(--line);border-radius:10px;padding:6px;text-align:center;background:var(--panel);
+  font-size:11px;transition:.16s;
+}
+.swatch.active{border-color:var(--accent);background:var(--accent-soft)}
+.swatch .chip{height:26px;border-radius:6px;margin-bottom:5px}
+.stickers{display:flex;gap:6px;flex-wrap:wrap}
+.sticker{
+  font-size:20px;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);transition:.16s;
+}
+.sticker.active{border-color:var(--accent);background:var(--accent-soft)}
+.collage-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.collage-item{position:relative}
+.collage-item img{width:60px;height:60px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.collage-item .rm{
+  position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;
+  background:var(--accent);color:#fff;border:none;font-size:12px;line-height:20px;text-align:center;padding:0;
+}
+.save-tip{font-size:11px;color:var(--green);margin-top:10px;min-height:16px}
+.file-label{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;
+  background:var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer;
+}
+.file-label input{display:none}
+
+/* ===== 手机预览 ===== */
+.phone-stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone{
+  width:340px;height:760px;border-radius:44px;padding:10px;
+  background:#1a1816;box-shadow:0 24px 70px rgba(40,28,18,.32),0 0 0 2px #3a3530;
+  position:relative;
+}
+.screen{
+  position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;
+  background:#151311;color:#fff;isolation:isolate;
+}
+/* 背板：照片 + 暗化 + DIY 渐变 */
+.backdrop{
+  position:absolute;inset:0;z-index:0;background-size:cover;background-position:center;
+  transition:background-image .3s;
+}
+/* 默认猫图是双屏拼图，放大并定位到猫脸局部，避免截图里的文字与标题重影 */
+.backdrop.is-default{background-size:230% auto;background-position:74% 62%}
+.backdrop::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,var(--dark-top,.55)),rgba(0,0,0,var(--dark-bot,.32)));
+}
+.diy-wash{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.55;
+  background:linear-gradient(140deg,var(--wash-a,#fce9dc),var(--wash-b,#dcf5eb));mix-blend-mode:soft-light}
+.diy-collage{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.diy-collage img{position:absolute;width:110px;height:110px;object-fit:cover;border-radius:14px;
+  border:2px solid rgba(255,255,255,.6);opacity:.82;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.diy-stickers{position:absolute;inset:0;z-index:4;pointer-events:none;font-size:26px}
+.diy-stickers span{position:absolute;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+
+/* 玻璃 UI */
+.ui{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;padding:22px 18px 16px}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;
+  letter-spacing:.4px;padding:0 4px 18px}
+.status .pill{display:inline-flex;align-items:center;gap:6px}
+.status .dot{width:7px;height:7px;border-radius:50%;background:#f0c04a}
+.head{padding:0 4px 18px}
+.head .eyebrow{font-size:10px;letter-spacing:2.5px;color:rgba(255,255,255,.72);display:flex;justify-content:space-between}
+.head h1{
+  font-family:Georgia,"Songti SC","Times New Roman",serif;font-weight:400;
+  font-size:46px;line-height:1.05;margin:10px 0 8px;letter-spacing:-.5px;
+}
+.head .sub{font-size:11px;color:rgba(255,255,255,.8);line-height:1.7}
+.head .sub em{font-style:italic;opacity:.85;display:block}
+.head .rule{height:1px;background:rgba(255,255,255,.28);margin:16px 0 0}
+
+.cards{display:flex;flex-direction:column;gap:12px;flex:1}
+.glass{
+  border-radius:20px;padding:16px 18px;position:relative;cursor:pointer;
+  background:rgba(30,27,25,var(--glass-alpha,.34));
+  backdrop-filter:blur(var(--glass-blur,16px));-webkit-backdrop-filter:blur(var(--glass-blur,16px));
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.18);
+  transition:transform .2s,background .2s;
+}
+.glass:active{transform:scale(.98)}
+.glass .kicker{font-size:10px;letter-spacing:1.6px;color:rgba(255,255,255,.72)}
+.glass .arrow{position:absolute;top:15px;right:16px;font-size:15px;color:rgba(255,255,255,.7)}
+.glass h3{
+  font-family:Georgia,"Songti SC",serif;font-weight:400;font-size:24px;margin:8px 0 2px;
+  letter-spacing:.2px;
+}
+.glass .cn{font-size:13px;color:rgba(255,255,255,.9)}
+.glass .en{font-style:italic;font-size:11px;color:rgba(255,255,255,.62);margin-top:6px}
+
+.dock{
+  margin-top:14px;border-radius:999px;padding:10px 12px;display:flex;justify-content:space-around;align-items:center;
+  background:rgba(30,27,25,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+}
+.dock .item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;color:rgba(255,255,255,.62);min-width:44px}
+.dock .item .ic{font-size:16px}
+.dock .item.on{color:#fff}
+.dock .item.on .ic{
+  background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  width:42px;height:34px;border-radius:999px;display:flex;align-items:center;justify-content:center;
+}
+.stage-note{font-size:12px;color:var(--muted);text-align:center;max-width:340px}
+.stage-note b{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">N1 LAB<small>GLASS &amp; DIY PREVIEW</small></div>
+  <div class="hint">玻璃背板可换成你的照片 · DIY 装饰实时生效并自动保存 · 全程无蓝紫色</div>
+</div>
+
+<div class="wrap">
+  <!-- 控制台 -->
+  <div>
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="glass">玻璃主题</button>
+      <button class="mode-tab" data-mode="diy">DIY 装饰工作台</button>
+    </div>
+
+    <!-- 玻璃背板 -->
+    <section class="panel" id="panel-glass">
+      <h2><span class="num">01</span> 玻璃背板照片</h2>
+      <p class="desc">磨砂玻璃卡片浮在照片上，背板可随时换成自己的照片。</p>
+      <div class="row">
+        <label class="file-label">＋ 替换背板照片<input accept="image/*" id="backdrop-file" type="file"></label>
+        <button class="btn" id="reset-backdrop">恢复默认猫图</button>
+      </div>
+      <div class="thumb-strip"><img alt="当前背板" class="thumb" id="backdrop-thumb"></div>
+      <div class="field" style="margin-top:18px">
+        <label>磨砂模糊 <span class="range-val" id="blur-val">16px</span></label>
+        <input id="blur-range" max="32" min="0" type="range" value="16">
+      </div>
+      <div class="field">
+        <label>玻璃浓度 <span class="range-val" id="alpha-val">34%</span></label>
+        <input id="alpha-range" max="75" min="10" type="range" value="34">
+      </div>
+      <div class="field">
+        <label>背板暗度 <span class="range-val" id="dark-val">55%</span></label>
+        <input id="dark-range" max="80" min="10" type="range" value="55">
+      </div>
+    </section>
+
+    <!-- DIY 装饰 -->
+    <section class="panel" hidden id="panel-diy">
+      <h2><span class="num">02</span> DIY 装饰工作台</h2>
+      <p class="desc">用一句话描述氛围，或点选配色、贴纸、拼贴照片。所有改动自动保存。</p>
+      <div class="field">
+        <label>一句话描述改变</label>
+        <input id="desc-input" maxlength="120" placeholder="例如：温柔的樱粉，加一点梦幻星星" type="text">
+        <div class="save-tip" id="desc-tip">支持粉／橙／绿／黄／杏、可爱／温柔／梦幻／清爽／复古、星星／花朵／月亮（不含蓝紫）</div>
+      </div>
+      <div class="field">
+        <label>背景氛围色</label>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="field">
+        <label>点选贴纸</label>
+        <div class="stickers" id="stickers"></div>
+      </div>
+      <div class="field">
+        <label>图片拼贴（最多 4 张，贴在背板角落）</label>
+        <div class="row">
+          <label class="file-label soft-btn">＋ 选择拼贴图片<input accept="image/*" id="collage-file" multiple type="file"></label>
+          <button class="btn" id="clear-collage">清空拼贴</button>
+        </div>
+        <div class="collage-list" id="collage-list"></div>
+      </div>
+      <div class="save-tip" id="save-tip">改动已自动保存到本机</div>
+    </section>
+  </div>
+
+  <!-- 手机预览 -->
+  <div class="phone-stage">
+    <div class="phone">
+      <div class="screen" id="screen">
+        <div class="backdrop" id="backdrop"></div>
+        <div class="diy-wash" id="diy-wash"></div>
+        <div class="diy-collage" id="diy-collage"></div>
+        <div class="diy-stickers" id="diy-stickers"></div>
+        <div class="ui">
+          <div class="status">
+            <span>21:15</span>
+            <span class="pill"><span class="dot"></span> N1 LAB</span>
+            <span>●●● 66</span>
+          </div>
+          <div class="head">
+            <div class="eyebrow"><span>N1 LAB / 01</span><span>UPDATE ↗</span></div>
+            <h1>Together</h1>
+            <div class="sub">和你一起，在每一个安心的时刻。<em>same time · same room · us</em></div>
+            <div class="rule"></div>
+          </div>
+          <div class="cards">
+            <div class="glass" data-go="词汇">
+              <div class="kicker">01 / VOCABULARY</div><div class="arrow">↗</div>
+              <h3>词汇</h3><div class="cn">共学</div>
+              <div class="en">word by word, day by day</div>
+            </div>
+            <div class="glass" data-go="文法">
+              <div class="kicker">02 / GRAMMAR</div><div class="arrow">↗</div>
+              <h3>文法</h3><div class="cn">共读</div>
+              <div class="en">pause on the same page</div>
+            </div>
+            <div class="glass" data-go="阅读">
+              <div class="kicker">03 / READING</div><div class="arrow">↗</div>
+              <h3>阅读</h3><div class="cn">共思</div>
+              <div class="en">see the same sentence</div>
+            </div>
+          </div>
+          <div class="dock">
+            <div class="item"><span class="ic">🏠</span><span>首页</span></div>
+            <div class="item"><span class="ic">📖</span><span>练习</span></div>
+            <div class="item on"><span class="ic">🎵</span><span>一起</span></div>
+            <div class="item"><span class="ic">📊</span><span>统计</span></div>
+            <div class="item"><span class="ic">⚙️</span><span>设置</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-note">这是<b>玻璃 + DIY 叠加</b>的实时效果：背板照片可替换，磨砂卡片固定锚定，DIY 配色／贴纸／拼贴浮在背景层，深色文字始终清晰。</div>
+  </div>
+</div>
+
+<script>
+const KEY='n1-glass-diy-preview';
+const DEFAULT_BACKDROP='backdrop-soft.jpg';
+const PALETTES=[
+  {name:'奶黄薄荷',a:'#fff1c9',b:'#dcf5eb'},
+  {name:'温柔樱粉',a:'#ffe3ef',b:'#f8cfe3'},
+  {name:'暖阳蜜桃',a:'#ffe6d5',b:'#ffd9c2'},
+  {name:'清新抹茶',a:'#def5e9',b:'#d4f0e4'},
+  {name:'奶油杏桃',a:'#fff0e0',b:'#fbdcc5'},
+  {name:'复古燕麦',a:'#f5e9d5',b:'#e5ecd9'},
+];
+const STICKERS=['🌷','⭐','🫧','🎀','🌙','🍀','☁️','🩷','📚','🌸','🧸','🪽'];
+const COLOR_WORDS=[
+  [/粉|pink/i,['#ffe3ef','#f8cfe3']],
+  [/橙|橘|杏|peach|orange/i,['#ffe6d5','#ffd9c2']],
+  [/绿|抹茶|mint/i,['#def5e9','#d4f0e4']],
+  [/黄|奶黄/i,['#fff3cc','#ffedb8']],
+  [/红|珊瑚/i,['#ffe4dc','#ffd4c8']],
+  [/森林/i,['#e0f0df','#cfe8d7']],
+  [/可爱/i,['#ffe7f1','#ffe0cf']],
+  [/温柔/i,['#fff0e5','#fbe3d3']],
+  [/治愈/i,['#e2f5e9','#f6f1d8']],
+  [/简约/i,['#f7f4ef','#efeae2']],
+  [/清爽/i,['#e1f5f3','#eef4dc']],
+  [/梦幻/i,['#ffe8ee','#fff0db']],
+  [/复古/i,['#f5e9d5','#e5ecd9']],
+  [/蓝|紫|blue|purple/i,['#ffe6d5','#ffe0cf']],
+];
+const defaultState=()=>({
+  backdrop:DEFAULT_BACKDROP, blur:16, alpha:34, dark:55,
+  washA:'#fff1c9', washB:'#dcf5eb', stickers:[], collage:[], description:''
+});
+function isBluePurple(hex){
+  if(!/^#[0-9a-f]{6}$/i.test(hex))return false;
+  const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;if(!d)return false;
+  let h=max===r?((g-b)/d)%6:max===g?(b-r)/d+2:(r-g)/d+4;
+  h=(h*60+360)%360;return h>=190&&h<=305;
+}
+function load(){try{return {...defaultState(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return defaultState()}}
+let state=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){
+  document.getElementById('save-tip').textContent='保存失败：图片过大，请减少拼贴数量';
+}}
+const $=id=>document.getElementById(id);
+
+function render(){
+  // 背板
+  $('backdrop').classList.toggle('is-default',state.backdrop===DEFAULT_BACKDROP);
+  $('backdrop').style.backgroundImage=`url("${state.backdrop}")`;
+  $('backdrop-thumb').src=state.backdrop;
+  $('screen').style.setProperty('--glass-blur',state.blur+'px');
+  $('screen').style.setProperty('--glass-alpha',(state.alpha/100).toFixed(2));
+  $('backdrop').style.setProperty('--dark-top',(state.dark/100).toFixed(2));
+  $('backdrop').style.setProperty('--dark-bot',(state.dark/100*0.58).toFixed(2));
+  $('blur-range').value=state.blur;$('blur-val').textContent=state.blur+'px';
+  $('alpha-range').value=state.alpha;$('alpha-val').textContent=state.alpha+'%';
+  $('dark-range').value=state.dark;$('dark-val').textContent=state.dark+'%';
+  // DIY 氛围色
+  $('diy-wash').style.setProperty('--wash-a',state.washA);
+  $('diy-wash').style.setProperty('--wash-b',state.washB);
+  $('desc-input').value=state.description;
+  // 色板
+  $('swatches').innerHTML=PALETTES.map(p=>`<button class="swatch ${state.washA===p.a?'active':''}" data-a="${p.a}" data-b="${p.b}"><div class="chip" style="background:linear-gradient(120deg,${p.a},${p.b})"></div>${p.name}</button>`).join('');
+  // 贴纸
+  $('stickers').innerHTML=STICKERS.map(s=>`<button class="sticker ${state.stickers.includes(s)?'active':''}" data-s="${s}">${s}</button>`).join('');
+  const pos=[[80,26],[8,64],[80,72],[10,30],[84,52],[14,84]];
+  $('diy-stickers').innerHTML=state.stickers.map((s,i)=>`<span style="left:${pos[i%6][0]}%;top:${pos[i%6][1]}%">${s}</span>`).join('');
+  // 拼贴
+  const cpos=[[10,14],[62,18],[14,52],[60,56]];
+  $('diy-collage').innerHTML=state.collage.map((src,i)=>`<img src="${src}" style="left:${cpos[i%4][0]}%;top:${cpos[i%4][1]}%;transform:rotate(${i%2?6:-6}deg)">`).join('');
+  $('collage-list').innerHTML=state.collage.map((src,i)=>`<div class="collage-item"><img src="${src}"><button class="rm" data-rm="${i}">×</button></div>`).join('');
+}
+function readImage(file,cb){
+  const fr=new FileReader();fr.onload=()=>cb(fr.result);fr.readAsDataURL(file);
+}
+// 模式切换
+document.querySelectorAll('.mode-tab').forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll('.mode-tab').forEach(b=>b.classList.toggle('active',b===btn));
+  $('panel-glass').hidden=btn.dataset.mode!=='glass';
+  $('panel-diy').hidden=btn.dataset.mode!=='diy';
+});
+// 背板照片
+$('backdrop-file').onchange=e=>{const f=e.target.files[0];if(!f)return;readImage(f,d=>{state.backdrop=d;save();render();$('save-tip').textContent='背板照片已替换并保存'})};
+$('reset-backdrop').onclick=()=>{state.backdrop=DEFAULT_BACKDROP;save();render();$('save-tip').textContent='已恢复默认猫图'};
+[['blur-range','blur'],['alpha-range','alpha'],['dark-range','dark']].forEach(([id,key])=>{
+  $(id).oninput=e=>{state[key]=Number(e.target.value);render();save()};
+});
+// 一句话描述
+$('desc-input').oninput=e=>{
+  const text=e.target.value;state.description=text.slice(0,120);
+  for(const[re,colors]of COLOR_WORDS){if(re.test(text)){state.washA=colors[0];state.washB=colors[1];break}}
+  const hex=text.match(/#[0-9a-f]{6}/i);
+  if(hex&&!isBluePurple(hex[0]))state.washA=hex[0];
+  const picks=[];
+  if(/星|star/i.test(text))picks.push('⭐');
+  if(/花|樱|flower/i.test(text))picks.push('🌸');
+  if(/月|moon/i.test(text))picks.push('🌙');
+  if(/云|天空/i.test(text))picks.push('☁️');
+  if(/爱心|蝴蝶结|可爱/i.test(text))picks.push('🎀');
+  if(picks.length)state.stickers=[...new Set([...state.stickers,...picks])].slice(0,6);
+  render();save();$('desc-tip').textContent=text?'已按描述调整氛围并保存':'支持粉／橙／绿／黄／杏、可爱／温柔／梦幻／清爽／复古（不含蓝紫）';
+};
+// 色板 / 贴纸
+$('swatches').onclick=e=>{const b=e.target.closest('.swatch');if(!b)return;state.washA=b.dataset.a;state.washB=b.dataset.b;render();save()};
+$('stickers').onclick=e=>{const b=e.target.closest('.sticker');if(!b)return;const s=b.dataset.s;
+  state.stickers=state.stickers.includes(s)?state.stickers.filter(x=>x!==s):[...state.stickers,s].slice(0,6);render();save()};
+// 拼贴
+$('collage-file').onchange=e=>{
+  const files=[...e.target.files].slice(0,4-state.collage.length);
+  let pending=files.length;
+  if(!pending)return;
+  files.forEach(f=>readImage(f,d=>{state.collage.push(d);if(--pending===0){state.collage=state.collage.slice(0,4);render();save();$('save-tip').textContent='拼贴已添加并自动保存'}}));
+};
+$('collage-list').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;state.collage.splice(Number(b.dataset.rm),1);render();save()};
+$('clear-collage').onclick=()=>{state.collage=[];render();save()};
+// 卡片点击反馈
+document.querySelectorAll('.glass').forEach(c=>c.onclick=()=>{
+  const tip=document.createElement('div');
+  tip.textContent=`打开「${c.dataset.go}」练习`;
+  Object.assign(tip.style,{position:'absolute',bottom:'86px',left:'50%',transform:'translateX(-50%)',
+    background:'rgba(30,27,25,.85)',color:'#fff',padding:'8px 16px',borderRadius:'999px',
+    fontSize:'12px',border:'1px solid rgba(255,255,255,.3)',zIndex:9,backdropFilter:'blur(10px)',whiteSpace:'nowrap'});
+  $('screen').appendChild(tip);setTimeout(()=>tip.remove(),1200);
+});
+if(location.hash==='#diy')document.querySelector('[data-mode="diy"]').click();
+render();
+</script>
+</body>
+</html>
