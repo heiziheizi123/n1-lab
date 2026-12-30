@@ -331,31 +331,75 @@
     return `<div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>`;
   }
 
+  const WEBCORE_ICONS = [
+    ['01110','11011','10001','11111','10001','10001'],
+    ['00100','11111','01110','10101','00100','01010'],
+    ['11011','11111','10101','10101','11111','00100'],
+    ['01110','10001','10101','10111','10001','01110'],
+    ['01110','01010','11111','10001','10101','11111'],
+    ['01010','11111','10001','11111','10101','11111']
+  ];
+
+  function webcoreIcon(index) {
+    return WEBCORE_ICONS[index].flatMap((row, y) => [...row]
+      .map((pixel, x) => pixel === '1' ? `${x * 3}px ${y * 3}px currentColor` : '')
+      .filter(Boolean)).join(',');
+  }
+
   function webcoreShortcutsHtml() {
     const shortcuts = [
-      ['あ', '語彙练习', '读音 · 词义', "startPractice('vocab')"],
-      ['文', '文法练习', '句型 · 排序', "startPractice('grammar')"],
-      ['本', '読解练习', '文章 · 推论', "startPractice('reading')"],
-      ['◷', '模拟考试', '限时笔试', "go('exam')"],
-      ['✐', '错题本', '重做错题', "go('wrong')"],
-      ['▣', '学习日历', '打卡记录', "go('calendar')"]
+      ['語彙练习', '读音 · 词义', "startPractice('vocab')"],
+      ['文法练习', '句型 · 排序', "startPractice('grammar')"],
+      ['読解练习', '文章 · 推论', "startPractice('reading')"],
+      ['模拟考试', '限时笔试', "go('exam')"],
+      ['错题本', '重做错题', "go('wrong')"],
+      ['学习日历', '打卡记录', "go('calendar')"]
     ];
     return `<section class="card webcore-directory section" aria-labelledby="webcore-directory-title">
       <h2 id="webcore-directory-title">学习导航</h2>
       <div class="webcore-shortcuts">
-        ${shortcuts.map(([icon, title, description, action]) => `
+        ${shortcuts.map(([title, description, action], index) => `
           <button type="button" class="webcore-shortcut" onclick="${action}">
-            <span class="webcore-shortcut-icon" aria-hidden="true">${icon}</span>
+            <span class="webcore-shortcut-icon" aria-hidden="true"><i style="box-shadow:${webcoreIcon(index)}"></i></span>
             <span><strong>${title}</strong><small>${description}</small></span>
           </button>`).join('')}
       </div>
     </section>`;
   }
 
+  function webcoreHomeHtml(accuracyRate) {
+    return `<div class="hero webcore-welcome">
+      <div class="home-intro">
+        <h1>N1 LAB 学习小站</h1>
+        <p>词汇、文法、阅读练习与模拟考试</p>
+        <div class="webcore-welcome-actions"><button class="btn" onclick="startPractice('all')">开始混合练习</button></div>
+        ${themeBackgroundPicker()}
+      </div>
+      <img class="webcore-study-gif" src="assets/webcore-study.gif" alt="" width="107" height="201">
+    </div>
+    <div class="webcore-home-grid section">
+      ${webcoreShortcutsHtml()}
+      ${avatarStudioHtml()}
+      <div class="webcore-home-status">
+        <section class="card webcore-scoreboard" aria-labelledby="webcore-score-title">
+          <h2 id="webcore-score-title">学习记录</h2>
+          <dl>
+            <div><dt>今日答题</dt><dd>${today().length} 题</dd></div>
+            <div><dt>正确率</dt><dd>${accuracyRate === null ? '—' : accuracyRate + '%'}</dd></div>
+            <div><dt>待复习</dt><dd>${state.wrong.length} 题</dd></div>
+          </dl>
+          <button class="btn" onclick="go('stats')">查看学习统计</button>
+        </section>
+        ${quoteCard()}
+      </div>
+    </div>
+    ${studyStripHtml()}`;
+  }
+
   function homeHtml() {
     const a = accuracy(state.history);
-    const y2k = activeTheme() === 'y2k';
-    return `<div class="hero"><div class="home-intro"><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${themeBackgroundPicker()}</div><div class="home-wordmark" style="font-size:72px;opacity:.65">日本語</div>${y2k ? '<img class="webcore-study-gif" src="assets/webcore-study.gif" alt="" width="107" height="201">' : ''}</div>${y2k ? webcoreShortcutsHtml() : ''}${avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div>${y2k ? '' : quickStartHtml()}`;
+    if (activeTheme() === 'y2k') return webcoreHomeHtml(a.rate);
+    return `<div class="hero"><div class="home-intro"><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${themeBackgroundPicker()}</div><div class="home-wordmark" style="font-size:72px;opacity:.65">日本語</div></div>${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div>${quickStartHtml()}`;
   }
   let calendarCursor = new Date(); calendarCursor.setDate(1);
   let selectedDay = date();

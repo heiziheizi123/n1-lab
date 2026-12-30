@@ -577,3 +577,99 @@ body[data-theme="y2k"] :is(.avatar-presets button, .avatar-actions button) {
   .webcore-study-gif { display: none; }
 }
 .nav .nav-icon { font-size: inherit; }
+
+/* A tight portal grid with different button silhouettes and pixel pictograms. */
+.webcore-home-grid {
+  display: grid;
+  grid-template-columns: minmax(144px, .86fr) minmax(300px, 2fr) minmax(132px, .76fr);
+  align-items: start;
+  gap: 12px;
+}
+.webcore-home-grid > .section { margin-top: 0; }
+.webcore-home-grid .webcore-shortcuts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.webcore-home-grid .webcore-shortcut {
+  min-height: 54px;
+  padding-right: 8px;
+}
+.webcore-shortcut-icon {
+  position: relative;
+  flex-basis: 29px;
+  height: 29px;
+}
+.webcore-shortcut-icon i {
+  position: absolute;
+  display: block;
+  left: 5px;
+  top: 4px;
+  width: 3px;
+  height: 3px;
+}
+.webcore-shortcut:nth-child(1) { border-style: double; border-width: 4px; }
+.webcore-shortcut:nth-child(2) { border-radius: 10px 2px 10px 2px; }
+.webcore-shortcut:nth-child(3) { border-bottom-width: 5px; }
+.webcore-shortcut:nth-child(4) { border-style: dashed; border-color: var(--link-ink); }
+.webcore-shortcut:nth-child(5) { border-radius: 2px 12px 2px 12px; }
+.webcore-shortcut:nth-child(6) { border-style: ridge; border-width: 4px; }
+body[data-theme="y2k"] .webcore-home-grid .avatar-workspace {
+  grid-template-columns: minmax(95px, .68fr) minmax(150px, 1.32fr);
+  padding: 8px;
+  gap: 8px;
+}
+body[data-theme="y2k"] .webcore-home-grid .avatar-controls { gap: 4px; }
+body[data-theme="y2k"] .webcore-home-grid .avatar-controls select {
+  font-size: 14px;
+  min-height: 34px;
+}
+body[data-theme="y2k"] .webcore-home-grid .avatar-presets { padding: 8px 8px 0; gap: 5px; }
+body[data-theme="y2k"] .webcore-home-grid .avatar-presets button { padding: 3px 6px; min-height: 30px; }
+body[data-theme="y2k"] .webcore-home-grid .avatar-stage canvas { width: min(108px, 100%); }
+body[data-theme="y2k"] .webcore-home-grid .avatar-stage { min-height: 158px; }
+body[data-theme="y2k"] .webcore-home-grid .avatar-studio h2 {
+  font-size: 18px;
+  text-align: center;
+  border-bottom: 3px double var(--retro-light);
+}
+.webcore-scoreboard { padding: 0 7px 7px; }
+.webcore-scoreboard h2 {
+  margin: 0 -7px 6px;
+  padding: 6px;
+  text-align: center;
+  background: var(--retro-accent);
+  color: #fff;
+  font-size: 16px;
+  border-bottom: 3px double var(--retro-light);
+}
+.webcore-scoreboard dl { margin: 4px 0 8px; font-size: 14px; }
+.webcore-scoreboard dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 5px 2px;
+  border-bottom: 1px dashed var(--retro-edge);
+}
+.webcore-scoreboard dd { margin: 0; font-weight: 700; }
+.webcore-scoreboard .btn { width: 100%; font-size: 13px; padding: 5px 3px; }
+body[data-theme="y2k"] .webcore-home-status .quote-card { margin-top: 10px; padding: 6px; gap: 4px; }
+.webcore-home-status .quote-text { font-size: 13px; }
+.webcore-home-status .quote-mark { font-size: 24px; }
+.webcore-home-status .quote-sub { font-size: 12px; }
+body[data-theme="y2k"] .webcore-welcome .home-intro p { margin: 4px 0 8px; }
+body[data-theme="y2k"] .webcore-welcome .home-intro h1 {
+  font-size: clamp(25px, 4vw, 39px);
+  letter-spacing: 2px;
+}
+body[data-theme="y2k"] .webcore-welcome-actions .btn {
+  border: 4px double var(--retro-light);
+  background: var(--retro-accent);
+  color: white;
+}
+@media (max-width: 1070px) {
+  .webcore-home-grid { grid-template-columns: minmax(142px, 1fr) minmax(280px, 2fr); }
+  .webcore-home-status { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  body[data-theme="y2k"] .webcore-home-status .quote-card { margin-top: 0; }
+}
+@media (max-width: 660px) {
+  .webcore-home-grid { grid-template-columns: minmax(0, 1fr); }
+  .webcore-home-grid .webcore-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
