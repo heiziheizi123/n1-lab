@@ -668,58 +668,6 @@ body[data-theme="y2k"] .webcore-welcome-actions .btn {
   .webcore-home-grid .webcore-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* Glitter-lettering treatment from early personal sites, with live selectable text. */
-body[data-theme="y2k"] .webcore-welcome .home-intro h1 {
-  font-family: "N1 Portal Lettering", "Hiragino Maru Gothic ProN", "PingFang SC", system-ui, sans-serif;
-  font-size: clamp(25px, 4.8vw, 46px);
-  font-weight: 900;
-  letter-spacing: .02em;
-  line-height: 1.22;
-  text-shadow: none;
-}
-body[data-theme="y2k"] .webcore-display-type {
-  font-family: "N1 Portal Lettering", "Comic Sans MS", system-ui, sans-serif;
-  font-style: normal;
-  font-weight: 900;
-  white-space: nowrap;
-}
-body[data-theme="y2k"] :is(.webcore-directory, .webcore-scoreboard, .avatar-studio) h2 {
-  font-family: "N1 Portal Lettering", "Hiragino Maru Gothic ProN", "PingFang SC", system-ui, sans-serif;
-  font-weight: 900;
-  letter-spacing: .05em;
-}
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  body[data-theme="y2k"] .webcore-glitter {
-    background-color: #f5a6cb;
-    background-image: url("webcore-glitter-type.gif");
-    background-repeat: repeat;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 1px #702048;
-    paint-order: stroke fill;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  body[data-theme="y2k"] .webcore-welcome .webcore-glitter {
-    -webkit-text-stroke-width: 2px;
-    filter: drop-shadow(1px 2px 0 #fff);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    body[data-theme="y2k"] .webcore-glitter {
-      background-image: url("webcore-glitter-type-still.png");
-    }
-  }
-  @media (forced-colors: active) {
-    body[data-theme="y2k"] .webcore-glitter {
-      background: none;
-      -webkit-text-fill-color: CanvasText;
-      -webkit-text-stroke: 0;
-      filter: none;
-    }
-  }
-}
-
 @font-face {
   font-family: "N1 Portal Lettering";
   src: url("zcool-kuaile-portal.woff2") format("woff2");
@@ -727,17 +675,9 @@ body[data-theme="y2k"] :is(.webcore-directory, .webcore-scoreboard, .avatar-stud
   font-weight: 400;
   font-display: swap;
 }
-body[data-theme="y2k"] :is(.webcore-welcome .home-intro h1, .webcore-display-type, .webcore-directory h2, .webcore-scoreboard h2, .avatar-studio h2) {
-  font-weight: 400;
-}
 body[data-theme="y2k"] .webcore-welcome .home-intro h1 {
   font-size: clamp(30px, 5vw, 51px);
   letter-spacing: .02em;
-}
-body[data-theme="y2k"] .webcore-welcome .webcore-display-type {
-  display: inline-block;
-  transform: rotate(-5deg);
-  margin-right: .12em;
 }
 body[data-theme="y2k"] :is(.webcore-shortcut strong, .webcore-welcome-actions .btn, .webcore-scoreboard .btn) {
   font-family: "N1 Portal Lettering", "Hiragino Maru Gothic ProN", "PingFang SC", system-ui, sans-serif;
@@ -756,44 +696,24 @@ body[data-theme="glass"] :is(.hero, .card, .tile, .quote-card, .pill, .choice, .
 body[data-theme="glass"] :is(button, .avatar-studio) { text-shadow: none; }
 body[data-theme="glass"] button:is(.tile, .choice) { text-shadow: 0 1px 2px #15151c; }
 
-/* The GIF is a separate layer covering the whole dressing-room stage. */
+/* Use the same original Girls in Chat pink tile inside the wardrobe. */
 .avatar-stage { position: relative; isolation: isolate; }
 .avatar-stage canvas { position: relative; }
 .avatar-backdrop {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  --wardrobe-motion: url("y2k-pink-tile.gif");
-  --wardrobe-still: url("y2k-pink-tile-still.png");
-  background: #f5d4e7 var(--wardrobe-motion) center / 80px 80px repeat;
+  background: #f5d4e7 url("y2k-pink-tile.gif") center / 80px 80px repeat;
 }
-.avatar-stage[data-backdrop="1"] .avatar-backdrop {
-  --wardrobe-motion: url("wardrobe/stars.gif");
-  --wardrobe-still: url("wardrobe/stars-still.webp");
-  background: #171629 var(--wardrobe-motion) center / 152px 117px repeat;
-}
-.avatar-stage[data-backdrop="2"] .avatar-backdrop {
-  --wardrobe-motion: url("wardrobe/kittens.gif");
-  --wardrobe-still: url("wardrobe/kittens-still.webp");
-  background: #d8efdf var(--wardrobe-motion) center / 80px 40px repeat;
-}
-.avatar-stage[data-backdrop="3"] .avatar-backdrop {
-  --wardrobe-motion: url("wardrobe/strawberries.gif");
-  --wardrobe-still: url("wardrobe/strawberries-still.webp");
-  background: #fff0f3 var(--wardrobe-motion) center / auto 18px repeat;
-}
-.avatar-stage[data-backdrop="4"] .avatar-backdrop {
-  --wardrobe-motion: url("wardrobe/hamsters.gif");
-  --wardrobe-still: url("wardrobe/hamsters-still.webp");
-  background: #fff6db var(--wardrobe-motion) center / 86px 85px repeat;
-}
-.avatar-stage[data-backdrop="5"] .avatar-backdrop {
-  --wardrobe-motion: url("wardrobe/cocoa.gif");
-  --wardrobe-still: url("wardrobe/cocoa-still.webp");
-  background: #eed5bd var(--wardrobe-motion) center / 76px 76px repeat;
+.webcore-gif-title { display: block; line-height: 0; }
+.webcore-gif-title img { width: auto; max-width: 100%; height: 24px; object-fit: contain; }
+body[data-theme="y2k"] .webcore-welcome .webcore-gif-title img { height: auto; width: min(395px, 100%); }
+body[data-theme="y2k"] :is(.webcore-directory, .webcore-scoreboard, .avatar-studio) h2 {
+  display: flex;
+  justify-content: center;
+  background: var(--surface-soft);
+  border-bottom: 3px double var(--retro-edge);
 }
 @media (prefers-reduced-motion: reduce) {
-  .avatar-stage .avatar-backdrop {
-    background-image: var(--wardrobe-still);
-  }
+  .avatar-backdrop { background-image: url("y2k-pink-tile-still.png"); }
 }

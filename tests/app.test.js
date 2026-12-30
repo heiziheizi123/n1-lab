@@ -225,10 +225,10 @@ test('Y2K wardrobe unlocks with the theme and saves validated outfits', () => {
     getContext: () => ({ fillRect() { painted++; } })
   });
   app.context.updateAvatar('hair', 2);
-  app.context.updateAvatar('backdrop', 1);
   assert.ok(painted > 0);
   assert.equal(output.imageSmoothingEnabled, false);
-  assert.equal(app.elements.get('avatar-stage').dataset.backdrop, 1);
+  assert.match(app.elements.get('app').innerHTML, /class="avatar-backdrop"/);
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /id="avatar-backdrop"/);
   assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.avatar.hair, 2);
 
   app.state().settings.avatar = { shoes: 999, dye: 3 };
@@ -263,7 +263,7 @@ test('wardrobe is exclusive to Y2K and shares outfits between home and settings'
   app.context.applyAvatarPreset(3);
   assert.equal(app.state().settings.avatar.hair, 5);
   assert.equal(app.state().settings.avatar.accessory, 6);
-  assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.avatar.backdrop, 3);
+  assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.avatar.accessory, 6);
 
   app.go('settings');
   assert.match(app.elements.get('app').innerHTML, /<option selected>侧边辫/);

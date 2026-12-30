@@ -346,6 +346,13 @@
       .filter(Boolean)).join(',');
   }
 
+  function glitterTitle(asset, label) {
+    return `<picture class="webcore-gif-title">
+      <source media="(prefers-reduced-motion: reduce)" srcset="assets/glitter-titles/${asset}.png">
+      <img src="assets/glitter-titles/${asset}.gif" alt="${label}">
+    </picture>`;
+  }
+
   function webcoreShortcutsHtml() {
     const shortcuts = [
       ['語彙练习', '读音 · 词义', "startPractice('vocab')"],
@@ -356,7 +363,7 @@
       ['学习日历', '打卡记录', "go('calendar')"]
     ];
     return `<section class="card webcore-directory section" aria-labelledby="webcore-directory-title">
-      <h2 id="webcore-directory-title"><span class="webcore-glitter">学习导航</span></h2>
+      <h2 id="webcore-directory-title">${glitterTitle('navigation', '学习导航')}</h2>
       <div class="webcore-shortcuts">
         ${shortcuts.map(([title, description, action], index) => `
           <button type="button" class="webcore-shortcut" onclick="${action}">
@@ -370,7 +377,7 @@
   function webcoreHomeHtml(accuracyRate) {
     return `<div class="hero webcore-welcome">
       <div class="home-intro">
-        <h1><span class="webcore-glitter webcore-display-type">N1 LAB</span> <span class="webcore-glitter">学习小站</span></h1>
+        <h1>${glitterTitle('site', 'N1 LAB 学习小站')}</h1>
         <p>词汇、文法、阅读练习与模拟考试</p>
         <div class="webcore-welcome-actions"><button class="btn" onclick="startPractice('all')">开始混合练习</button></div>
         ${themeBackgroundPicker()}
@@ -382,7 +389,7 @@
       ${avatarStudioHtml()}
       <div class="webcore-home-status">
         <section class="card webcore-scoreboard" aria-labelledby="webcore-score-title">
-          <h2 id="webcore-score-title"><span class="webcore-glitter">学习记录</span></h2>
+          <h2 id="webcore-score-title">${glitterTitle('records', '学习记录')}</h2>
           <dl>
             <div><dt>今日答题</dt><dd>${today().length} 题</dd></div>
             <div><dt>正确率</dt><dd>${accuracyRate === null ? '—' : accuracyRate + '%'}</dd></div>
@@ -442,16 +449,15 @@
     top: ['水手上衣', '星星卫衣', '机车夹克', '针织开衫', '短袖球衣', '蝴蝶结衬衫'],
     bottom: ['百褶裙', '喇叭裤', '短裤', '格纹裙', '工装裤'],
     shoes: ['玛丽珍', '厚底靴', '运动鞋', '高帮球鞋', '丝带鞋'],
-    accessory: ['无', '星星发夹', '蝴蝶结', '耳机', '圆眼镜', '月亮发夹', '珍珠耳饰'],
-    backdrop: ['粉色闪星', '深夜星空', '跳跳猫', '闪亮草莓', '仓鼠小窝', '热可可']
+    accessory: ['无', '星星发夹', '蝴蝶结', '耳机', '圆眼镜', '月亮发夹', '珍珠耳饰']
   };
   const AVATAR_PRESETS = [
     { name: '草莓汽水', parts: { hair: 1, face: 2, top: 1, bottom: 3, shoes: 4, accessory: 2 } },
-    { name: '午夜电台', parts: { skin: 2, hair: 2, dye: 6, top: 2, bottom: 4, shoes: 1, accessory: 3, backdrop: 1 } },
-    { name: '薄荷校园', parts: { skin: 1, hair: 4, dye: 4, top: 3, bottom: 0, shoes: 2, accessory: 4, backdrop: 2 } },
-    { name: '奶油派对', parts: { skin: 3, hair: 5, dye: 5, face: 4, top: 5, bottom: 3, shoes: 4, accessory: 6, backdrop: 3 } }
+    { name: '午夜电台', parts: { skin: 2, hair: 2, dye: 6, top: 2, bottom: 4, shoes: 1, accessory: 3 } },
+    { name: '薄荷校园', parts: { skin: 1, hair: 4, dye: 4, top: 3, bottom: 0, shoes: 2, accessory: 4 } },
+    { name: '奶油派对', parts: { skin: 3, hair: 5, dye: 5, face: 4, top: 5, bottom: 3, shoes: 4, accessory: 6 } }
   ];
-  const AVATAR_LABELS = { skin: '肤色', hair: '发型', dye: '发色', face: '表情', top: '上衣', bottom: '下装', shoes: '鞋子', accessory: '配饰', backdrop: '背景' };
+  const AVATAR_LABELS = { skin: '肤色', hair: '发型', dye: '发色', face: '表情', top: '上衣', bottom: '下装', shoes: '鞋子', accessory: '配饰' };
 
   function normalizeAvatar(value) {
     return Object.fromEntries(Object.entries(AVATAR_OPTIONS).map(([key, options]) => {
@@ -468,12 +474,12 @@
     if (!avatarAvailable()) return '';
     const avatar = state.settings.avatar;
     return `<section class="avatar-studio section" aria-labelledby="avatar-title">
-      <h2 id="avatar-title"><span class="webcore-glitter">像素衣柜</span></h2>
+      <h2 id="avatar-title">${glitterTitle('wardrobe', '像素衣柜')}</h2>
       <div class="avatar-presets" aria-label="套装">
         ${AVATAR_PRESETS.map((preset, index) => `<button type="button" onclick="applyAvatarPreset(${index})">${preset.name}</button>`).join('')}
       </div>
       <div class="avatar-workspace">
-        <div id="avatar-stage" class="avatar-stage" data-backdrop="${avatar.backdrop}">
+        <div id="avatar-stage" class="avatar-stage">
           <span class="avatar-backdrop" aria-hidden="true"></span>
           <canvas id="avatar-canvas" width="36" height="54" role="img" aria-label="当前角色造型">当前角色造型</canvas>
         </div>
@@ -494,9 +500,6 @@
 
   function drawAvatar() {
     const avatar = state.settings.avatar;
-    const stage = document.getElementById('avatar-stage');
-    if (!stage) return;
-    stage.dataset.backdrop = avatar.backdrop;
     const canvas = document.getElementById('avatar-canvas');
     const output = canvas?.getContext?.('2d');
     if (!output) return;
