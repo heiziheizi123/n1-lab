@@ -375,7 +375,7 @@
         <div class="webcore-welcome-actions"><button class="btn" onclick="startPractice('all')">开始混合练习</button></div>
         ${themeBackgroundPicker()}
       </div>
-      <img class="webcore-study-gif" src="assets/webcore-study.gif" alt="" width="107" height="201">
+      <img class="webcore-study-gif" src="assets/wardrobe/kittens.gif" alt="" width="80" height="40">
     </div>
     <div class="webcore-home-grid section">
       ${webcoreShortcutsHtml()}
@@ -474,6 +474,7 @@
       </div>
       <div class="avatar-workspace">
         <div id="avatar-stage" class="avatar-stage" data-backdrop="${avatar.backdrop}">
+          <span class="avatar-backdrop" aria-hidden="true"></span>
           <canvas id="avatar-canvas" width="36" height="54" role="img" aria-label="当前角色造型">当前角色造型</canvas>
         </div>
         <div class="avatar-controls">
@@ -493,6 +494,9 @@
 
   function drawAvatar() {
     const avatar = state.settings.avatar;
+    const stage = document.getElementById('avatar-stage');
+    if (!stage) return;
+    stage.dataset.backdrop = avatar.backdrop;
     const canvas = document.getElementById('avatar-canvas');
     const output = canvas?.getContext?.('2d');
     if (!output) return;
@@ -501,7 +505,6 @@
     source.height = 72;
     const ctx = source.getContext('2d');
     if (!ctx) return;
-    document.getElementById('avatar-stage').dataset.backdrop = avatar.backdrop;
     const ink = '#39304f';
     const [skin, shade] = [['#ffe4cf','#de9c89'], ['#ffd0a9','#d99073'], ['#c88b67','#9b594b'], ['#8f5948','#633b38'], ['#e2ad77','#af7451'], ['#ab6d55','#773f38']][avatar.skin];
     const [hair, shine] = [['#ac628e','#e6a3c5'], ['#724937','#b77a55'], ['#443950','#776780'], ['#516c9f','#8facdb'], ['#428971','#93d9b5'], ['#bc9045','#f2d68b'], ['#73569b','#b497dd']][avatar.dye];

@@ -194,12 +194,6 @@ body[data-theme="glass"] .avatar-studio { color: #39263e; color-scheme: light; }
   body[data-theme="glass"] .grid:not(.calendar) { grid-template-columns: 1fr; }
 }
 
-.avatar-stage { background: #f5d4e7; }
-.avatar-stage[data-backdrop="1"] { background: #4d5683; }
-.avatar-stage[data-backdrop="2"] { background: #bce4d3; }
-.avatar-stage[data-backdrop="3"] { background: #fff0cd; }
-.avatar-stage[data-backdrop="4"] { background: #8d73ac; }
-.avatar-stage[data-backdrop="5"] { background: #b7dcf6; }
 
 body[data-theme][data-has-wallpaper="true"]::before {
   background: var(--uploaded-wallpaper) center / cover no-repeat var(--bg);
@@ -762,39 +756,44 @@ body[data-theme="glass"] :is(.hero, .card, .tile, .quote-card, .pill, .choice, .
 body[data-theme="glass"] :is(button, .avatar-studio) { text-shadow: none; }
 body[data-theme="glass"] button:is(.tile, .choice) { text-shadow: 0 1px 2px #15151c; }
 
-/* Original animated GIFs from Girls in Chat, arranged behind the avatar. */
-.avatar-stage {
+/* The GIF is a separate layer covering the whole dressing-room stage. */
+.avatar-stage { position: relative; isolation: isolate; }
+.avatar-stage canvas { position: relative; }
+.avatar-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   --wardrobe-motion: url("y2k-pink-tile.gif");
   --wardrobe-still: url("y2k-pink-tile-still.png");
   background: #f5d4e7 var(--wardrobe-motion) center / 80px 80px repeat;
 }
-.avatar-stage[data-backdrop="1"] {
+.avatar-stage[data-backdrop="1"] .avatar-backdrop {
   --wardrobe-motion: url("wardrobe/stars.gif");
   --wardrobe-still: url("wardrobe/stars-still.webp");
   background: #171629 var(--wardrobe-motion) center / 152px 117px repeat;
 }
-.avatar-stage[data-backdrop="2"] {
+.avatar-stage[data-backdrop="2"] .avatar-backdrop {
   --wardrobe-motion: url("wardrobe/kittens.gif");
   --wardrobe-still: url("wardrobe/kittens-still.webp");
-  background: #d8efdf var(--wardrobe-motion) left bottom / 80px 40px repeat-x;
+  background: #d8efdf var(--wardrobe-motion) center / 80px 40px repeat;
 }
-.avatar-stage[data-backdrop="3"] {
+.avatar-stage[data-backdrop="3"] .avatar-backdrop {
   --wardrobe-motion: url("wardrobe/strawberries.gif");
   --wardrobe-still: url("wardrobe/strawberries-still.webp");
   background: #fff0f3 var(--wardrobe-motion) center / auto 18px repeat;
 }
-.avatar-stage[data-backdrop="4"] {
+.avatar-stage[data-backdrop="4"] .avatar-backdrop {
   --wardrobe-motion: url("wardrobe/hamsters.gif");
   --wardrobe-still: url("wardrobe/hamsters-still.webp");
-  background: #fff6db var(--wardrobe-motion) right bottom / 72px auto repeat-x;
+  background: #fff6db var(--wardrobe-motion) center / 86px 85px repeat;
 }
-.avatar-stage[data-backdrop="5"] {
+.avatar-stage[data-backdrop="5"] .avatar-backdrop {
   --wardrobe-motion: url("wardrobe/cocoa.gif");
   --wardrobe-still: url("wardrobe/cocoa-still.webp");
   background: #eed5bd var(--wardrobe-motion) center / 76px 76px repeat;
 }
 @media (prefers-reduced-motion: reduce) {
-  .avatar-stage, .avatar-stage[data-backdrop] {
+  .avatar-stage .avatar-backdrop {
     background-image: var(--wardrobe-still);
   }
 }
