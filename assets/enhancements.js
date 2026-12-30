@@ -3,15 +3,15 @@
   const THEME_KEY = 'n1lab-theme-v01';
   const HOUR = 3600;
   const GLASS_BACKGROUNDS = new Map([
-    ['peach', '蜜桃晨光'],
-    ['ocean', '海盐苏打'],
-    ['mint', '薄荷雨滴'],
-    ['lilac', '紫藤暮色']
+    ['peach', '猫咪黑白'],
+    ['ocean', '猫咪近景'],
+    ['mint', '石墨黑'],
+    ['lilac', '烟灰色']
   ]);
   const THEMES = [
     { id: 'light', name: '基础浅色', desc: '轻盈浅色背景与深色文字，久看也舒服。', hours: 0 },
-    { id: 'glass', name: '玻璃', desc: '半透明磨砂面板，柔和环境光。', hours: 10 },
-    { id: 'y2k', name: 'Y2K', desc: '浅色幻彩渐变与银色光泽边框。', hours: 11 },
+    { id: 'glass', name: '玻璃', desc: '黑白背景与透明玻璃面板。', hours: 10 },
+    { id: 'y2k', name: 'Y2K', desc: '纯色面板与复古像素窗框。', hours: 11 },
     { id: 'custom', name: '自定义装饰', desc: '描述颜色与氛围，上传图片拼贴背景。', hours: 15 }
   ];
   const QUOTES = [
@@ -136,15 +136,19 @@
     document.body.dataset.theme = theme;
     document.body.dataset.glassBackground = state.settings.glassBackground;
     document.body.style.removeProperty('--blue');
+    document.body.style.removeProperty('--hero-a');
+    document.body.style.removeProperty('--hero-b');
+    document.body.style.removeProperty('--surface-soft');
     document.body.style.removeProperty('--page-background');
     if (theme === 'custom') {
       document.body.style.setProperty('--blue', custom.accent);
       document.body.style.setProperty('--hero-a', custom.a);
       document.body.style.setProperty('--hero-b', custom.b);
-      document.body.style.setProperty('--page-background', `linear-gradient(125deg,${custom.a},${custom.b})`);
+      document.body.style.setProperty('--surface-soft', custom.b);
+      document.body.style.setProperty('--page-background', custom.a);
     }
-    document.documentElement.style.setProperty('--theme-color', theme === 'glass' ? '#faf0e7' : theme === 'y2k' ? '#fdf0f2' : '#faf6f1');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'glass' ? '#faf0e7' : theme === 'y2k' ? '#fdf0f2' : '#faf6f1');
+    document.documentElement.style.setProperty('--theme-color', theme === 'glass' ? '#141416' : theme === 'y2k' ? '#fdf0f2' : '#faf6f1');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'glass' ? '#141416' : theme === 'y2k' ? '#fdf0f2' : '#faf6f1');
     document.getElementById('collage-layer')?.remove();
     if (theme === 'custom' && custom.collage.length) {
       const layer = document.createElement('div');
@@ -213,7 +217,7 @@
 
   function homeHtml() {
     const a = accuracy(state.history);
-    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${glassBackgroundPicker()}</div><div style="font-size:72px;opacity:.65">日本語</div></div>${avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>`;
+    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${glassBackgroundPicker()}</div><div style="font-size:72px;opacity:.65">日本語</div></div>${activeTheme() === 'glass' ? '' : avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>${activeTheme() === 'glass' ? avatarStudioHtml() : ''}`;
   }
   let calendarCursor = new Date(); calendarCursor.setDate(1);
   let selectedDay = date();
@@ -257,7 +261,7 @@
     bottom: ['百褶裙', '喇叭裤', '短裤', '格纹裙', '工装裤'],
     shoes: ['玛丽珍', '厚底靴', '运动鞋', '高帮球鞋', '丝带鞋'],
     accessory: ['无', '星星发夹', '蝴蝶结', '耳机', '圆眼镜', '月亮发夹', '珍珠耳饰'],
-    backdrop: ['粉色棋盘', '蓝色星空', '薄荷网格', '奶油格纹', '紫色暮光', '蓝色气泡']
+    backdrop: ['柔粉', '深蓝', '薄荷绿', '奶油黄', '暮紫', '浅蓝']
   };
   const AVATAR_PRESETS = [
     { name: '草莓汽水', parts: { hair: 1, face: 2, top: 1, bottom: 3, shoes: 4, accessory: 2 } },
@@ -500,7 +504,7 @@
   }
   function applyCustomTheme() {
     state.settings.theme = 'custom'; localStorage.setItem(THEME_KEY, 'custom'); save(); applyTheme();
-    const preview = $('custom-preview'); if (preview) { preview.style.background = `linear-gradient(120deg,${customTheme().a},${customTheme().b})`; if (preview.lastElementChild) preview.lastElementChild.innerHTML = customTheme().stickers.map(s => `<span style="font-size:26px;margin-left:5px">${s}</span>`).join(''); }
+    const preview = $('custom-preview'); if (preview) { preview.style.background = customTheme().a; if (preview.lastElementChild) preview.lastElementChild.innerHTML = customTheme().stickers.map(s => `<span style="font-size:26px;margin-left:5px">${s}</span>`).join(''); }
   }
   function updateCustom(key, value) {
     if (!['a', 'b', 'accent'].includes(key) || !isValidHex(value)) return;
