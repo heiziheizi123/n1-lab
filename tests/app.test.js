@@ -335,3 +335,20 @@ test('Webcore directory links to the six learning destinations', () => {
     assert.ok(home.includes(`class="webcore-shortcut" onclick="go('${page}')"`));
   }
 });
+
+test('calendar charts Monday through Sunday across month and year boundaries', () => {
+  const app = createApp();
+  app.state().dailyStudy = { '2024-12-30': 1200, '2025-01-01': 600, '2025-01-05': 30 };
+  app.go('calendar');
+  app.context.selectCalendarDay('2025-01-01');
+  const week = app.elements.get('app').innerHTML.split('id="study-week-title"')[1].split('</section>')[0];
+  assert.match(week, /2024-12-30 至 2025-01-05/);
+  assert.match(week, /30 分钟 30 秒/);
+  assert.equal((week.match(/class="study-week-day"/g) || []).length, 7);
+  assert.match(week, /2024-12-30，周一，20 分钟 0 秒/);
+  assert.match(week, /2025-01-05，周日，0 分钟 30 秒/);
+  assert.match(week, /--bar-height:100%/);
+  app.context.shiftStudyWeek(-1);
+  assert.match(app.elements.get('app').innerHTML, /2024-12-23 至 2024-12-29/);
+  assert.match(app.elements.get('app').innerHTML, /这周暂无学习记录/);
+});

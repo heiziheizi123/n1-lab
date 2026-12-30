@@ -717,3 +717,65 @@ body[data-theme="y2k"] :is(.webcore-directory, .webcore-scoreboard, .avatar-stud
 @media (prefers-reduced-motion: reduce) {
   .avatar-backdrop { background-image: url("y2k-pink-tile-still.png"); }
 }
+
+.study-week-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.study-week-heading h2, .study-week-heading p { margin: 0; }
+.study-week-unit { margin: 14px 0 7px; color: var(--muted); font-size: 12px; }
+.study-week-chart {
+  --study-plot: 136px;
+  display: grid;
+  grid-template-columns: minmax(25px, max-content) minmax(0, 1fr);
+  gap: 6px;
+}
+.study-week-scale, .study-week-plot { position: relative; min-width: 0; }
+.study-week-scale { height: var(--study-plot); color: var(--muted); font-size: 12px; }
+.study-week-scale span { position: absolute; right: 0; transform: translateY(-50%); }
+.study-week-lines { position: absolute; inset: 0 0 auto; height: var(--study-plot); pointer-events: none; }
+.study-week-lines span { position: absolute; width: 100%; border-top: 1px solid var(--line); }
+.study-week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.study-week-day {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: var(--study-plot) auto;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  outline-offset: 2px;
+}
+.study-week-column {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  flex-direction: column;
+  min-width: 0;
+}
+.study-week-duration { font-size: clamp(9px, 2.3vw, 13px); line-height: 1.2; white-space: nowrap; }
+.study-week-bar {
+  height: var(--bar-height);
+  width: min(54%, 36px);
+  background: var(--blue);
+  border-radius: 3px 3px 0 0;
+  flex-shrink: 0;
+}
+.study-week-date {
+  display: grid;
+  gap: 2px;
+  padding: 7px 0;
+  font-size: clamp(10px, 2.6vw, 13px);
+  border: 1px solid transparent;
+}
+.study-week-date small { color: var(--muted); font-size: inherit; }
+.study-week-day:is(:hover, [aria-pressed="true"]) .study-week-date {
+  background: var(--nav-active);
+  border-color: var(--line);
+}
+.study-week-empty { margin: 6px 0 0; }
+body[data-theme="y2k"] .study-week-bar { background: var(--retro-accent); border-radius: 0; }
+@media (max-width: 480px) { .study-week-chart { --study-plot: 108px; } }

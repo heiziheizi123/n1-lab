@@ -408,10 +408,84 @@
     if (activeTheme() === 'y2k') return webcoreHomeHtml(a.rate);
     return `<div class="hero"><div class="home-intro"><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${themeBackgroundPicker()}</div><div class="home-wordmark" style="font-size:72px;opacity:.65">日本語</div></div>${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div>${quickStartHtml()}`;
   }
+  function calendarDayKey(day) {
+    return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+  }
+
+  function startOfStudyWeek(key) {
+    const day = new Date(`${key}T12:00:00`);
+    day.setDate(day.getDate() - (day.getDay() + 6) % 7);
+    return day;
+  }
+
   let calendarCursor = new Date(); calendarCursor.setDate(1);
-  let selectedDay = date();
-  function shiftCalendar(delta) { calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1); renderCalendar(); }
-  function selectCalendarDay(day) { selectedDay = day; renderCalendar(); }
+  let selectedDay = calendarDayKey(new Date());
+  function shiftCalendar(delta) {
+    selectCalendarDay(calendarDayKey(new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + delta, 1)));
+  }
+  function selectCalendarDay(day) {
+    selectedDay = day;
+    const selected = new Date(`${day}T12:00:00`);
+    calendarCursor = new Date(selected.getFullYear(), selected.getMonth(), 1);
+    renderCalendar();
+  }
+  function shiftStudyWeek(delta) {
+    const day = new Date(`${selectedDay}T12:00:00`);
+    day.setDate(day.getDate() + delta * 7);
+    const key = calendarDayKey(day);
+    if (delta > 0 && startOfStudyWeek(key) > startOfStudyWeek(calendarDayKey(new Date()))) return;
+    selectCalendarDay(key);
+    document.getElementById(delta < 0 ? 'study-week-prev' : 'study-week-next')?.focus?.();
+  }
+  function showCurrentStudyWeek() {
+    selectCalendarDay(calendarDayKey(new Date()));
+    document.getElementById('study-week-current')?.focus?.();
+  }
+
+  function weeklyStudyHtml() {
+    const monday = startOfStudyWeek(selectedDay);
+    const currentMonday = startOfStudyWeek(calendarDayKey(new Date()));
+    const days = ['一', '二', '三', '四', '五', '六', '日'].map((weekday, i) => {
+      const day = new Date(monday);
+      day.setDate(day.getDate() + i);
+      const key = calendarDayKey(day);
+      return { key, weekday, label: `${day.getMonth() + 1}/${day.getDate()}`, seconds: dailySeconds(key) };
+    });
+    const peak = Math.max(...days.map(day => day.seconds));
+    const total = days.reduce((sum, day) => sum + day.seconds, 0);
+    const step = Math.max(300, Math.ceil(peak / 1200) * 300);
+    const ceiling = step * 4;
+    const ticks = [4, 3, 2, 1, 0];
+    const axisLabel = tick => `${tick * step / 60}`;
+    return `<section class="card section study-week" aria-labelledby="study-week-title">
+      <div class="study-week-heading">
+        <div><h2 id="study-week-title">每周学习时长</h2><p class="sub">${days[0].key} 至 ${days[6].key} · 合计 <strong>${formatDuration(total, false)}</strong></p></div>
+        <div class="row">
+          <button type="button" id="study-week-prev" class="btn outline mini-btn" onclick="shiftStudyWeek(-1)">上周</button>
+          <button type="button" id="study-week-current" class="btn outline mini-btn" onclick="showCurrentStudyWeek()">本周</button>
+          <button type="button" id="study-week-next" class="btn outline mini-btn" onclick="shiftStudyWeek(1)" ${monday >= currentMonday ? 'disabled' : ''}>下周</button>
+        </div>
+      </div>
+      <div class="study-week-unit">分钟</div>
+      <div class="study-week-chart">
+        <div class="study-week-scale" aria-hidden="true">${ticks.map((tick, i) =>
+          `<span style="top:${i * 25}%">${axisLabel(tick)}</span>`).join('')}</div>
+        <div class="study-week-plot">
+          <div class="study-week-lines" aria-hidden="true">${ticks.map((_, i) =>
+            `<span style="top:${i * 25}%"></span>`).join('')}</div>
+          <div class="study-week-days">${days.map(day => {
+            const exact = formatDuration(day.seconds, false);
+            const amount = day.seconds >= 60 ? Math.floor(day.seconds / 60) + '分' : day.seconds + '秒';
+            return `<button type="button" class="study-week-day" aria-label="${day.key}，周${day.weekday}，${exact}" aria-pressed="${day.key === selectedDay}" title="${exact}" onclick="selectCalendarDay('${day.key}')">
+              <span class="study-week-column"><span class="study-week-duration">${amount}</span><span class="study-week-bar" style="--bar-height:${day.seconds / ceiling * 100}%"></span></span>
+              <span class="study-week-date"><strong>周${day.weekday}</strong><small>${day.label}</small></span>
+            </button>`;
+          }).join('')}</div>
+        </div>
+      </div>
+      ${total ? '' : '<p class="sub study-week-empty">这周暂无学习记录。</p>'}
+    </section>`;
+  }
   function calendarHtml() {
     const y = calendarCursor.getFullYear(), m = calendarCursor.getMonth(), first = new Date(y, m, 1).getDay();
     const days = new Date(y, m + 1, 0).getDate(), now = date();
@@ -660,7 +734,7 @@
   function settingsHtml() {
     return `<div class="split"><div class="card"><h2>本地资料</h2><div class="form"><label for="nickname">显示昵称</label><input id="nickname" maxlength="25" value="${enhEsc(state.name)}"><button class="btn" onclick="state.name=$('nickname').value.trim()||'学习者';save();alert('已保存')">保存昵称</button><button class="btn secondary" onclick="exportData()">导出学习数据 JSON</button><label for="importfile">导入学习数据 JSON</label><input type="file" accept="application/json" id="importfile" onchange="importData(event)"></div></div><div class="card"><h2>数据保存方式</h2><div class="tag">本机自动保存</div><p class="sub">无需登录。学习记录、学时和装饰保存在此浏览器中；换设备或清除浏览器数据前，请先导出 JSON 备份。已审核题库会自动在线更新。</p><p class="sub">累计有效学习：<strong>${formatDuration(totalSeconds(), true)}</strong></p><button class="btn outline" onclick="if(confirm('确定删除本机全部学习数据？')){localStorage.removeItem(dbKey);location.reload()}">清除本机数据</button></div></div><div class="card section"><h2>外观与装饰</h2><p class="sub">基础浅色始终可用。学习时长达到门槛后自动解锁对应主题。</p><div class="theme-grid">${themeOptionsHtml()}</div>${themeBackgroundPicker()}${avatarStudioHtml()}${customEditorHtml()}</div>`;
   }
-  function renderCalendar() { $('app').innerHTML = shell('学习日历', '每一次学习都有迹可循。点击日期查看当天时长、作答和正确率。', `<div class="grid"><div class="card"><div class="sub">累计学习</div><div class="stat">${formatDuration(totalSeconds(), true)}</div></div><div class="card"><div class="sub">本月学习</div><div class="stat">${formatDuration(Object.entries(state.dailyStudy).filter(([d]) => d.startsWith(`${calendarCursor.getFullYear()}-${String(calendarCursor.getMonth() + 1).padStart(2, '0')}`)).reduce((sum, [, s]) => sum + s, 0), true)}</div></div><div class="card"><div class="sub">本月打卡</div><div class="stat">${new Set(state.history.filter(x => String(x.day || '').startsWith(`${calendarCursor.getFullYear()}-${String(calendarCursor.getMonth() + 1).padStart(2, '0')}`)).map(x => x.day)).size} <small style="font-size:14px">天</small></div></div></div>${calendarHtml()}`); }
+  function renderCalendar() { $('app').innerHTML = shell('学习日历', '每一次学习都有迹可循。点击日期查看当天时长、作答和正确率。', `<div class="grid"><div class="card"><div class="sub">累计学习</div><div class="stat">${formatDuration(totalSeconds(), true)}</div></div><div class="card"><div class="sub">本月学习</div><div class="stat">${formatDuration(Object.entries(state.dailyStudy).filter(([d]) => d.startsWith(`${calendarCursor.getFullYear()}-${String(calendarCursor.getMonth() + 1).padStart(2, '0')}`)).reduce((sum, [, s]) => sum + s, 0), true)}</div></div><div class="card"><div class="sub">本月打卡</div><div class="stat">${new Set(state.history.filter(x => String(x.day || '').startsWith(`${calendarCursor.getFullYear()}-${String(calendarCursor.getMonth() + 1).padStart(2, '0')}`)).map(x => x.day)).size} <small style="font-size:14px">天</small></div></div></div>${weeklyStudyHtml()}${calendarHtml()}`); }
   function renderEnhanced() {
     if (session) { applyTheme(); renderQuestion(); return; }
     applyTheme();
@@ -764,7 +838,7 @@
   window.addEventListener('beforeunload', flushStudy);
   window.addEventListener('pagehide', flushStudy);
   // Expose pure helpers and UI actions for regression tests and inline handlers.
-  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, setGlassBackground, setY2kColor, uploadWallpaper, resetWallpaper, updateAvatar, randomizeAvatar, applyAvatarPreset, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
+  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, setGlassBackground, setY2kColor, uploadWallpaper, resetWallpaper, updateAvatar, randomizeAvatar, applyAvatarPreset, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, shiftStudyWeek, showCurrentStudyWeek, tickStudy, flushStudy });
   render = renderEnhanced;
   const requestedPage = typeof location !== 'undefined' ? location.hash.slice(1) : '';
   if (navs.some(([id]) => id === requestedPage)) page = requestedPage;
