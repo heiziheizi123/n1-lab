@@ -7,8 +7,7 @@
   const validWallpaper = value => typeof value === 'string' &&
     value.length <= WALLPAPER_LIMIT && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
   const GLASS_BACKGROUNDS = new Map([
-    ['peach', '纯深灰'],
-    ['cat', '猫咪黑白'],
+    ['peach', '猫咪黑白'],
     ['ocean', '猫咪近景'],
     ['mint', '石墨黑'],
     ['lilac', '烟灰色']
@@ -86,6 +85,7 @@
     state.sessions = Array.isArray(state.sessions) ? state.sessions : [];
     state.examHistory = Array.isArray(state.examHistory) ? state.examHistory : [];
     state.settings = state.settings && typeof state.settings === 'object' ? state.settings : {};
+    if (state.settings.glassBackground === 'cat') state.settings.glassBackground = 'peach';
     if (!GLASS_BACKGROUNDS.has(state.settings.glassBackground)) state.settings.glassBackground = 'peach';
     const wallpapers = state.settings.wallpapers;
     state.settings.wallpapers = Object.fromEntries(['glass', 'y2k']

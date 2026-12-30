@@ -12,7 +12,10 @@ button:active:not(:disabled),.nav:active,.tile:active{transform:scale(.97)}
 #n1-toast.show{opacity:1;translate:-50% 0}
 @media(max-width:600px){body{padding-bottom:76px}.side{position:fixed;left:0;right:0;bottom:0;z-index:300;border-top:1px solid #46372d;box-shadow:0 -7px 25px #2b231d30}.side .brand{display:none}.side nav{width:100%;justify-content:space-around}.nav{flex:1;display:grid;justify-items:center;gap:2px;padding:7px 2px;font-size:18px;line-height:1}.nav span{font-size:12px;line-height:1.2}.main{padding-top:22px;padding-bottom:30px}#n1-load-status{bottom:82px!important}#n1-toast{bottom:86px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style></head><body><div class="layout"><aside class="side"><div class="brand">N1 <span>LAB</span></div><div class="small" style="padding-left:13px">JAPANESE PROFICIENCY STUDIO</div><nav id="nav"></nav><div class="side-foot">N1 LAB · Preview v0.2<br>无需登录 · 记录保存在本机</div></aside><main class="main"><div id="app"></div></main></div><div aria-live="polite" id="n1-toast" role="status"></div><script>
+</style></head><body><div class="webcore-ticker" aria-label="N1 LAB 站内公告">
+  <div class="webcore-ticker-viewport"><span class="webcore-ticker-text">★ 欢迎来到 N1 LAB 学习小站 ★　今日练习：語彙・文法・読解　★　首页可换装、设置可保存学习记录　★</span></div>
+  <button type="button" aria-pressed="false" onclick="const paused=this.getAttribute('aria-pressed')==='true';this.setAttribute('aria-pressed',String(!paused));this.textContent=paused?'暂停滚动':'继续滚动'">暂停滚动</button>
+</div><div class="layout"><aside class="side"><div class="brand">N1 <span>LAB</span></div><div class="small" style="padding-left:13px">JAPANESE PROFICIENCY STUDIO</div><nav id="nav"></nav><div class="side-foot">N1 LAB · Preview v0.2<br>无需登录 · 记录保存在本机</div></aside><main class="main"><div id="app"></div></main></div><div aria-live="polite" id="n1-toast" role="status"></div><script>
 'use strict';
 // All sample questions are newly authored for this prototype, not JLPT past questions.
 const Q=[

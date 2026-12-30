@@ -28,34 +28,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .editor-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.editor-row label{font-size:12px;font-weight:700;display:grid;gap:6px}.color-input{width:100%;height:40px;padding:2px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}.custom-preview{min-height:100px;border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--surface);display:flex;align-items:end;justify-content:space-between;gap:12px}.custom-preview strong{background:#ffffffd9;color:#2f2a26;padding:7px 10px;border-radius:9px}.sticker-row{display:flex;gap:7px;flex-wrap:wrap}.sticker{font-size:24px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:5px 9px}.sticker.active{outline:2px solid var(--blue)}.upload-label{display:block;border:1px dashed var(--blue);border-radius:12px;padding:14px;text-align:center;font-size:13px;cursor:pointer;background:var(--surface-soft)}.upload-label input{width:100%;margin-top:8px}.collage-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.collage-thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}.mini-btn{padding:7px 10px;font-size:12px;border-radius:8px}.help-text{font-size:12px;color:var(--muted);line-height:1.8}.accuracy-table{width:100%;border-collapse:collapse;font-size:13px}.accuracy-table th,.accuracy-table td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}.accuracy-table th{color:var(--muted);font-weight:600}.accuracy-table td:last-child{font-weight:800;color:var(--ink)}
 @media(max-width:700px){.theme-grid,.editor-row{grid-template-columns:1fr}.calendar .day{min-height:58px;padding:5px}.calendar .day .day-time{font-size:10px}.quote-card{padding:16px}.accuracy-table th,.accuracy-table td{padding:9px 4px}}
 body[data-theme="glass"] .side,body[data-theme="glass"] .card,body[data-theme="glass"] .pill,body[data-theme="glass"] .tile,body[data-theme="glass"] .choice,body[data-theme="glass"] .listitem,body[data-theme="glass"] .quote-card,body[data-theme="glass"] .hero{backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur)}
-/* Reuse the wardrobe's original pixel-window artwork across the Y2K theme. */
-body[data-theme="y2k"] :is(.hero, .card, .quote-card),
-body[data-theme="y2k"] .side {
-  border: solid #ea96bf;
-  border-width: 46px 10px 8px;
-  border-image: url("y2k-frame.png") 46 10 8 10 stretch;
-  border-radius: 0;
-  min-width: 0;
-}
-body[data-theme="y2k"] .hero {
-  background:var(--surface);
-}
-body[data-theme="y2k"] :is(.top, .tile, .pill, .choice, .listitem, .reading, .explain, .theme-option, .custom-preview, #n1-toast, #n1-load-status) {
-  border: 5px solid #ea96bf;
-  border-image: url("y2k-frame.png") 5 stretch;
-  border-radius: 0;
-  min-width: 0;
-}
-body[data-theme="y2k"] .top {
-  background: var(--surface);
-  padding: 12px;
-}
-@media (max-width: 600px) {
-  body[data-theme="y2k"] .side {
-    border-width: 4px 0 0;
-    border-image-slice: 5;
-  }
-}
 
 .avatar-studio {
   border: solid transparent;
@@ -134,18 +106,6 @@ body { font-size: 17px; }
   .calendar .day .day-time { overflow-wrap: anywhere; }
 }
 
-/* Use the original Paint and Headpat crops alongside the pixel popup. */
-body[data-theme="y2k"] .card {
-  border-width: 19px 5px 6px;
-  border-image: url("y2k-frame-paint.png") 15 5 6 5 stretch;
-}
-body[data-theme="y2k"] :is(.choice, .reading, .explain) {
-  border-image: url("y2k-frame-paint.png") 5 stretch;
-}
-body[data-theme="y2k"] .quote-card {
-  border-width: 30px 6px 6px;
-  border-image: url("y2k-frame-headpat.png") 28 6 6 6 stretch;
-}
 
 .hero, .quote-card { background: var(--hero-a); }
 .custom-preview { background: var(--preview-a, #fff1c9); border-color: var(--preview-b, #dcf5eb); }
@@ -175,10 +135,10 @@ body[data-theme="glass"]::before {
   background: var(--glass-wallpaper) center 55% / cover no-repeat var(--bg);
   opacity: 1;
 }
-body[data-theme="glass"]:is([data-glass-background="cat"], [data-glass-background="ocean"]) {
+body[data-theme="glass"]:is([data-glass-background="peach"], [data-glass-background="ocean"]) {
   --glass-wallpaper: url("glass-cat.webp");
 }
-body[data-theme="glass"]:is([data-glass-background="cat"], [data-glass-background="ocean"])::before {
+body[data-theme="glass"]:is([data-glass-background="peach"], [data-glass-background="ocean"])::before {
   opacity: .62;
 }
 body[data-theme="glass"][data-glass-background="ocean"]::before {
@@ -234,44 +194,6 @@ body[data-theme="glass"] .avatar-studio { color: #39263e; color-scheme: light; }
   body[data-theme="glass"] .grid:not(.calendar) { grid-template-columns: 1fr; }
 }
 
-body[data-theme="y2k"] {
-  --bg: #f8dce8;
-  --ink: #262333;
-  --muted: #645e6d;
-  --line: #c8c4cc;
-  --blue: #d7e8b4;
-  --surface: #fff;
-  --surface-soft: #f5f5f7;
-  --nav-bg: #e7e7eb;
-  --nav-active: #e1edc7;
-  --hero-a: #f4f8e8;
-  --shadow: 2px 2px #c9c5ce;
-}
-body[data-theme="y2k"] :is(.side, .hero) {
-  background: #f4f8e8;
-  border-image: url("y2k-frame-jade.png") 15 5 8 5 stretch;
-  border-width: 16px 5px 8px;
-}
-body[data-theme="y2k"] :is(.card, .tile, .quote-card, .top) {
-  background: #fff;
-  border: solid #d6a3bf;
-  border-width: 16px 5px 8px;
-  border-image: url("y2k-frame-rose.png") 15 5 8 5 stretch;
-  border-radius: 0;
-}
-body[data-theme="y2k"] :is(.choice, .reading, .explain) {
-  border-image: url("y2k-frame-jade.png") 5 stretch;
-}
-body[data-theme="y2k"] .avatar-studio {
-  background: #fff6fa;
-  border-image: url("y2k-frame-rose.png") 15 5 8 5 stretch;
-  border-width: 16px 5px 8px;
-}
-body[data-theme="y2k"] :is(.btn, .nav, .theme-option) { border-radius: 2px; }
-body[data-theme="y2k"] .choice.selected { background: #edf4dd; }
-@media (max-width: 600px) {
-  body[data-theme="y2k"] .side { border-width: 5px 0 0; }
-}
 .avatar-stage { background: #f5d4e7; }
 .avatar-stage[data-backdrop="1"] { background: #4d5683; }
 .avatar-stage[data-backdrop="2"] { background: #bce4d3; }
@@ -286,7 +208,6 @@ body[data-theme="glass"][data-has-wallpaper="true"]::before {
   background: var(--uploaded-wallpaper) center / cover no-repeat var(--bg);
   opacity: .58;
 }
-body[data-theme="y2k"][data-has-wallpaper="true"]::before { opacity: .72; }
 .theme-background-controls {
   display: flex;
   flex-wrap: wrap;
@@ -309,33 +230,152 @@ body[data-theme="y2k"][data-has-wallpaper="true"]::before { opacity: .72; }
 }
 .wallpaper-upload:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
 .wallpaper-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
-body[data-theme="y2k"] :is(.wallpaper-upload, .wallpaper-reset) { border-radius: 2px; }
 
-/* The window artwork owns the outer edge. Content begins below its title strip. */
-body[data-theme="y2k"] :is(.side, .hero, .card, .tile, .quote-card, .top, .avatar-studio, .choice, .reading, .explain) {
-  background-clip: padding-box;
+
+/* Pink personal-homepage layout, based on the Girls in Chat birthday page. */
+.webcore-ticker { display: none; }
+body[data-theme="y2k"] {
+  --bg: #ffe6f2;
+  --ink: #642344;
+  --muted: #853458;
+  --line: #de68a4;
+  --blue: #f6b2d3;
+  --surface: #fff;
+  --surface-soft: #fff3f9;
+  --nav-bg: #fff0f7;
+  --nav-active: #ffd4e9;
+  --hero-a: #fff0f5;
+  --shadow: 4px 4px #f4a6cd;
+  font-family: "SimSun", "Songti SC", "MS Gothic", system-ui, sans-serif;
 }
-body[data-theme="y2k"] :is(.top, .hero, .card, .tile, .quote-card) {
-  padding: clamp(12px, 2vw, 22px);
+body[data-theme="y2k"] .webcore-ticker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-bottom: 3px ridge #ffc7e4;
+  background: #a81960;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+.webcore-ticker-viewport { flex: 1; min-width: 0; overflow: hidden; container-type: inline-size; }
+.webcore-ticker-text {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+  animation: webcore-scroll 22s linear infinite;
+}
+@keyframes webcore-scroll {
+  from { transform: translateX(100cqw); }
+  to { transform: translateX(-100%); }
+}
+.webcore-ticker-viewport:hover .webcore-ticker-text,
+.webcore-ticker:has(button[aria-pressed="true"]) .webcore-ticker-text {
+  animation-play-state: paused;
+}
+.webcore-ticker button {
+  flex: none;
+  border: 2px outset #ffc6e1;
+  background: #ffe1ef;
+  color: #642344;
+  font-size: 13px;
+}
+body[data-theme="y2k"] .layout {
+  max-width: 1210px;
+  margin: 0 auto;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 15px;
+}
+body[data-theme="y2k"] .side {
+  width: 188px;
+  padding: 12px;
+  gap: 12px;
+  border: 3px outset #f083b8;
+  box-shadow: var(--shadow);
+}
+body[data-theme="y2k"] .side .brand {
+  padding: 5px 8px;
+  color: white;
+  background: #aa1d64;
+  font-size: 20px;
+}
+body[data-theme="y2k"] .side .brand span { color: #ffe2ed; }
+body[data-theme="y2k"] .nav {
+  border: 1px dotted #d474a9;
+  border-radius: 0;
+  background: #fff8fc;
+  color: var(--ink);
+  padding: 8px;
+}
+body[data-theme="y2k"] :is(.nav.active, .nav:hover) {
+  background: var(--nav-active);
+  text-decoration: underline;
+}
+body[data-theme="y2k"] .main {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 22px;
+}
+body[data-theme="y2k"] :is(.top, .hero, .card, .tile, .quote-card, .avatar-studio) {
+  min-width: 0;
+  background: var(--surface);
+  border: 3px outset #f083b8;
+  border-radius: 0;
+  box-shadow: var(--shadow);
   overflow-wrap: anywhere;
 }
-body[data-theme="y2k"] :is(.eyebrow, .brand, .avatar-studio h2) {
-  background: transparent;
-  box-shadow: none;
+body[data-theme="y2k"] :is(.top, .hero) {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 17px 14px;
+  background: #fff0f7;
+  text-align: center;
 }
-body[data-theme="y2k"] .top { flex-wrap: wrap; }
-body[data-theme="y2k"] .top .pill {
-  border: 1px solid #d6adbf;
-  border-image: none;
-  border-radius: 2px;
-  background: #fff5fa;
-  box-shadow: none;
-}
-body[data-theme="y2k"] .avatar-studio h2 {
-  padding: 10px 14px;
-  border-bottom: 1px solid #e6c7d9;
+body[data-theme="y2k"] .hero::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 15px;
+  background: url("webcore-divider.gif") left center / auto 15px repeat-x;
 }
 body[data-theme="y2k"] .hero > div:last-child { display: none; }
+body[data-theme="y2k"] .hero h1 {
+  color: #a81960;
+  text-shadow: 2px 2px #ffc7e4;
+}
+body[data-theme="y2k"] .hero .theme-background-controls { justify-content: center; }
+body[data-theme="y2k"] :is(.eyebrow, .avatar-studio h2) {
+  color: #fff;
+  background: #aa1d64;
+  padding: 5px 9px;
+}
+body[data-theme="y2k"] :is(.btn, .pill, .wallpaper-upload, .wallpaper-reset) {
+  border: 2px outset #efa4cb;
+  border-radius: 0;
+  background: #ffe4f1;
+  color: #642344;
+  box-shadow: none;
+}
+body[data-theme="y2k"] :is(.btn, .wallpaper-reset):active { border-style: inset; }
+body[data-theme="y2k"] :is(.choice, .reading, .explain, .listitem) {
+  border: 1px dotted #d474a9;
+  border-radius: 0;
+  background: #fff5fa;
+}
+body[data-theme="y2k"] .choice.selected { background: #ffd4e9; }
+body[data-theme="y2k"][data-has-wallpaper="true"]::before { opacity: .72; }
 @media (max-width: 600px) {
-  body[data-theme="y2k"] .side { border-width: 5px 0 0; }
+  body[data-theme="y2k"] .layout { padding: 9px; }
+  body[data-theme="y2k"] .side { width: auto; padding: 6px 2px; }
+  body[data-theme="y2k"] .nav { padding: 5px 1px; }
+  body[data-theme="y2k"] .nav span { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .webcore-ticker-text { animation: none; width: auto; white-space: normal; }
+  .webcore-ticker button { display: none; }
+  body[data-theme="y2k"] .hero::after { height: 0; border-bottom: 3px dotted #d474a9; }
 }
