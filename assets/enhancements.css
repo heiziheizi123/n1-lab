@@ -450,3 +450,16 @@ body[data-theme="y2k"] :is(.top, .hero, .card, .tile, .quote-card, .avatar-studi
     calc(100% - 8px) calc(100% - 16px), calc(100% - 8px) 16px,
     calc(100% - 16px) 8px, 16px 8px);
 }
+
+/* Girls in Chat's original 80px tile, rendered at source scale. */
+body[data-theme="y2k"][data-has-wallpaper="false"]::before {
+  background: var(--bg) url("y2k-pink-tile.gif") top left / 80px 80px repeat;
+}
+body[data-theme="y2k"][data-has-wallpaper="false"]:not([data-y2k-color="pink"])::before {
+  background-blend-mode: luminosity;
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="y2k"][data-has-wallpaper="false"]::before {
+    background-image: url("y2k-pink-tile-still.png");
+  }
+}
