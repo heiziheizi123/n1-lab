@@ -190,7 +190,7 @@
   }
   function homeHtml() {
     const a = accuracy(state.history);
-    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button></div><div style="font-size:72px;opacity:.65">日本語</div></div>${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>`;
+    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button></div><div style="font-size:72px;opacity:.65">日本語</div></div>${avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>`;
   }
   let calendarCursor = new Date(); calendarCursor.setDate(1);
   let selectedDay = date();
@@ -226,16 +226,22 @@
     return `<div class="section"><h2>DIY 装饰工作台</h2><p class="sub">用简单的话描述你想要的改变，或直接选择颜色、贴纸和图片。所有改动都会自动保存。</p><div class="form"><label for="theme-description">一句话描述</label><input id="theme-description" maxlength="120" placeholder="例如：改成温柔的粉色，加一点梦幻星星" value="${enhEsc(c.description || '')}" oninput="describeTheme(this.value)"><div class="help-text">支持识别：粉／橙／绿／黄／杏、可爱／温柔／梦幻／清爽／复古、星星／花朵／月亮，以及暖色 #RRGGBB 色值（不含蓝紫色）。没有识别到颜色时保留当前配色。</div><div class="editor-row"><label>背景色 A<input class="color-input" type="color" value="${c.a}" onchange="updateCustom('a',this.value)"></label><label>背景色 B<input class="color-input" type="color" value="${c.b}" onchange="updateCustom('b',this.value)"></label></div><label>按钮与强调色<input class="color-input" type="color" value="${c.accent}" onchange="updateCustom('accent',this.value)"></label><div><div class="sub">点选贴纸</div><div class="sticker-row">${STICKERS.map(s => `<button class="sticker ${c.stickers.includes(s) ? 'active' : ''}" onclick="toggleSticker('${s}')" aria-label="贴纸 ${s}">${s}</button>`).join('')}</div></div><label class="upload-label">上传图片，拼贴背景（最多 6 张，自动压缩保存）<input type="file" accept="image/png,image/jpeg,image/webp" multiple onchange="uploadCollage(event)"></label><div class="collage-list">${c.collage.map((src, i) => `<div><img class="collage-thumb" src="${src}" alt="拼贴图片 ${i + 1}"><button class="btn outline mini-btn" onclick="removeCollage(${i})">移除</button></div>`).join('')}</div><div class="custom-preview" id="custom-preview"><strong>你的 N1 小天地</strong><div>${c.stickers.map(s => `<span style="font-size:26px;margin-left:5px">${s}</span>`).join('')}</div></div><div class="row"><button class="btn" onclick="applyCustomTheme()">应用并预览</button><button class="btn outline" onclick="resetCustom()">恢复默认装饰</button></div></div></div>`;
   }
   const AVATAR_OPTIONS = {
-    skin: ['瓷白', '蜜桃', '暖棕', '深棕'],
-    hair: ['齐肩短发', '双马尾', '长直发', '短卷发'],
-    dye: ['莓果粉', '栗子棕', '墨黑', '雾霾蓝'],
-    face: ['微笑', '眨眼', '脸红'],
-    top: ['水手上衣', '星星卫衣', '机车夹克'],
-    bottom: ['百褶裙', '喇叭裤', '短裤'],
-    shoes: ['玛丽珍', '厚底靴', '运动鞋'],
-    accessory: ['无', '星星发夹', '蝴蝶结', '耳机'],
-    backdrop: ['粉色棋盘', '蓝色星空', '薄荷网格']
+    skin: ['瓷白', '蜜桃', '暖棕', '深棕', '金棕', '红棕'],
+    hair: ['齐肩短发', '双马尾', '长直发', '短卷发', '双丸子', '侧边辫'],
+    dye: ['莓果粉', '栗子棕', '墨黑', '雾霾蓝', '薄荷绿', '奶油金', '葡萄紫'],
+    face: ['微笑', '眨眼', '脸红', '困困脸', '大笑'],
+    top: ['水手上衣', '星星卫衣', '机车夹克', '针织开衫', '短袖球衣', '蝴蝶结衬衫'],
+    bottom: ['百褶裙', '喇叭裤', '短裤', '格纹裙', '工装裤'],
+    shoes: ['玛丽珍', '厚底靴', '运动鞋', '高帮球鞋', '丝带鞋'],
+    accessory: ['无', '星星发夹', '蝴蝶结', '耳机', '圆眼镜', '月亮发夹', '珍珠耳饰'],
+    backdrop: ['粉色棋盘', '蓝色星空', '薄荷网格', '奶油格纹', '紫色暮光', '蓝色气泡']
   };
+  const AVATAR_PRESETS = [
+    { name: '草莓汽水', parts: { hair: 1, face: 2, top: 1, bottom: 3, shoes: 4, accessory: 2 } },
+    { name: '午夜电台', parts: { skin: 2, hair: 2, dye: 6, top: 2, bottom: 4, shoes: 1, accessory: 3, backdrop: 1 } },
+    { name: '薄荷校园', parts: { skin: 1, hair: 4, dye: 4, top: 3, bottom: 0, shoes: 2, accessory: 4, backdrop: 2 } },
+    { name: '奶油派对', parts: { skin: 3, hair: 5, dye: 5, face: 4, top: 5, bottom: 3, shoes: 4, accessory: 6, backdrop: 3 } }
+  ];
   const AVATAR_LABELS = { skin: '肤色', hair: '发型', dye: '发色', face: '表情', top: '上衣', bottom: '下装', shoes: '鞋子', accessory: '配饰', backdrop: '背景' };
 
   function normalizeAvatar(value) {
@@ -245,11 +251,18 @@
     }));
   }
 
+  function avatarAvailable() {
+    return !session && (page === 'home' || (page === 'settings' && activeTheme() === 'y2k'));
+  }
+
   function avatarStudioHtml() {
-    if (activeTheme() !== 'y2k') return '';
+    if (!avatarAvailable()) return '';
     const avatar = state.settings.avatar;
     return `<section class="avatar-studio section" aria-labelledby="avatar-title">
       <h2 id="avatar-title">像素衣柜</h2>
+      <div class="avatar-presets" aria-label="套装">
+        ${AVATAR_PRESETS.map((preset, index) => `<button type="button" onclick="applyAvatarPreset(${index})">${preset.name}</button>`).join('')}
+      </div>
       <div class="avatar-workspace">
         <div id="avatar-stage" class="avatar-stage" data-backdrop="${avatar.backdrop}">
           <canvas id="avatar-canvas" width="48" height="72" role="img" aria-label="当前角色造型">当前角色造型</canvas>
@@ -277,9 +290,9 @@
     document.getElementById('avatar-stage').dataset.backdrop = avatar.backdrop;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const ink = '#39304f';
-    const [skin, shade] = [['#ffe4cf','#de9c89'], ['#ffd0a9','#d99073'], ['#c88b67','#9b594b'], ['#8f5948','#633b38']][avatar.skin];
-    const [hair, shine] = [['#ac628e','#e6a3c5'], ['#724937','#b77a55'], ['#443950','#776780'], ['#516c9f','#8facdb']][avatar.dye];
-    const [top, trim] = [['#7797d0','#e5f3ff'], ['#d280aa','#ffe0ef'], ['#4e4b6c','#a6a5d2']][avatar.top];
+    const [skin, shade] = [['#ffe4cf','#de9c89'], ['#ffd0a9','#d99073'], ['#c88b67','#9b594b'], ['#8f5948','#633b38'], ['#e2ad77','#af7451'], ['#ab6d55','#773f38']][avatar.skin];
+    const [hair, shine] = [['#ac628e','#e6a3c5'], ['#724937','#b77a55'], ['#443950','#776780'], ['#516c9f','#8facdb'], ['#428971','#93d9b5'], ['#bc9045','#f2d68b'], ['#73569b','#b497dd']][avatar.dye];
+    const [top, trim] = [['#7797d0','#e5f3ff'], ['#d280aa','#ffe0ef'], ['#4e4b6c','#a6a5d2'], ['#78ae97','#e3f7e6'], ['#cd674b','#fff0cb'], ['#d9b8e3','#865991']][avatar.top];
     const rect = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
 
     // Hair behind the body, then clothing, then the face and fringe.
@@ -287,7 +300,9 @@
       [[11, 12, 26, 21]],
       [[6, 14, 9, 25], [33, 14, 9, 25]],
       [[10, 13, 28, 30]],
-      [[9, 12, 30, 16], [12, 8, 24, 22]]
+      [[9, 12, 30, 16], [12, 8, 24, 22]],
+      [[8, 5, 9, 9], [32, 5, 9, 9]],
+      [[11, 13, 26, 20], [32, 22, 5, 22], [30, 37, 6, 10]]
     ][avatar.hair];
     hairBack.forEach(([x,y,w,h]) => {
       rect(ink,x,y,w,h);
@@ -305,26 +320,29 @@
       rect(skin, x+1, 49, 4, 14);
     });
 
-    const bottom = ['#685e9d', '#465b86', '#ac628e'][avatar.bottom];
+    const bottom = ['#685e9d', '#465b86', '#ac628e', '#b46589', '#69775f'][avatar.bottom];
     rect(ink, 15, 45, 18, 5);
-    if (avatar.bottom === 0) {
+    if (avatar.bottom === 0 || avatar.bottom === 3) {
       rect(ink, 13, 49, 22, 8);
       rect(bottom, 14, 49, 20, 7);
-      [17, 22, 28].forEach(x => rect('#ab9ed4', x, 51, 1, 5));
+      [17, 22, 28].forEach(x => rect(avatar.bottom === 3 ? '#f4c4d8' : '#ab9ed4', x, 51, 1, 5));
+      if (avatar.bottom === 3) rect('#edafc9', 14, 53, 20, 1);
     } else {
-      const hem = avatar.bottom === 1 ? 63 : 54;
+      const hem = avatar.bottom === 2 ? 54 : 63;
       [15, 25].forEach(x => {
         rect(ink, x, 49, 8, hem-49);
         rect(bottom, x+1, 49, 6, hem-50);
         rect('#a4a9d1', x+2, 51, 1, hem-52);
+        if (avatar.bottom === 4) rect('#9baa8d', x+2, 54, 4, 3);
       });
     }
     [15, 25].forEach(x => {
-      const sole = ['#593755', '#4d4664', '#7496ce'][avatar.shoes];
-      const y = avatar.shoes === 1 ? 60 : 63;
+      const sole = ['#593755', '#4d4664', '#7496ce', '#b26683', '#8466ba'][avatar.shoes];
+      const y = [1, 3].includes(avatar.shoes) ? 60 : 63;
       rect(ink, x, y, 8, 69-y);
       rect(sole, x+1, y+1, 6, 67-y);
       rect('#f5e7fd', x+1, avatar.shoes === 2 ? 67 : y+1, 6, 1);
+      if (avatar.shoes === 4) rect('#f5e7fd', x+3, y, 2, 4);
     });
 
     rect(ink, 12, 34, 24, 7);
@@ -338,6 +356,10 @@
       rect(trim, 23, 38, 2, 6);
     }
 
+    if (avatar.top === 3) [39, 42, 45].forEach(y => rect(trim, 23, y, 1, 1));
+    if (avatar.top === 4) rect(trim, 18, 40, 12, 2);
+    if (avatar.top === 5) rect(trim, 20, 37, 8, 2);
+
     rect(ink, 13, 9, 22, 18);
     rect(ink, 16, 7, 16, 23);
     rect(skin, 14, 13, 20, 12);
@@ -350,11 +372,11 @@
     rect(hair, 29, 14, 5, 5);
     rect(shine, 17, 10, 11, 1);
     [18, 27].forEach(x => {
-      const eyeHeight = avatar.face === 1 && x === 27 ? 1 : 4;
+      const eyeHeight = avatar.face === 3 || (avatar.face === 1 && x === 27) ? 1 : 4;
       rect(ink, x, 20, 3, eyeHeight);
       if (eyeHeight > 1) rect('#fff', x+1, 20, 1, 1);
     });
-    rect('#a85069', 23, 26, 3, 1);
+    rect('#a85069', 23, 26, 3, avatar.face === 4 ? 2 : 1);
     if (avatar.face === 2) {
       rect('#e787a0', 16, 24, 4, 2);
       rect('#e787a0', 29, 24, 4, 2);
@@ -369,16 +391,29 @@
       rect('#9ca6ee', 15, 7, 18, 2);
       rect('#9ca6ee', 11, 17, 4, 8);
       rect('#9ca6ee', 33, 17, 4, 8);
+    } else if (avatar.accessory === 4) {
+      [16, 26].forEach(x => {
+        rect('#634774', x+1, 18, 6, 1);
+        rect('#634774', x+1, 24, 6, 1);
+        rect('#634774', x, 19, 1, 5);
+        rect('#634774', x+7, 19, 1, 5);
+      });
+      rect('#634774', 23, 20, 3, 1);
+    } else if (avatar.accessory === 5) {
+      rect('#ffe3a7', 29, 9, 2, 6);
+      rect('#ffe3a7', 31, 13, 4, 2);
+    } else if (avatar.accessory === 6) {
+      [13, 33].forEach(x => rect('#fff4e5', x, 25, 2, 3));
     }
   }
 
   function updateAvatar(key, index) {
-    if (activeTheme() !== 'y2k' || !Object.hasOwn(AVATAR_OPTIONS, key)) return;
+    if (!Object.hasOwn(AVATAR_OPTIONS, key)) return;
     storeAvatar({ ...state.settings.avatar, [key]: index });
   }
 
   function storeAvatar(value) {
-    if (activeTheme() !== 'y2k') return;
+    if (!avatarAvailable()) return;
     const avatar = normalizeAvatar(value);
     state.settings.avatar = avatar;
     save();
@@ -391,6 +426,11 @@
 
   function randomizeAvatar() {
     storeAvatar(Object.fromEntries(Object.entries(AVATAR_OPTIONS).map(([key, options]) => [key, Math.floor(Math.random() * options.length)])));
+  }
+
+  function applyAvatarPreset(index) {
+    const preset = AVATAR_PRESETS[index];
+    if (preset) storeAvatar(preset.parts);
   }
 
   function resetAvatar() { storeAvatar(null); }
@@ -408,9 +448,9 @@
     else if (page === 'stats') app.innerHTML = shell('学习统计', '答题、时长与分年度考试正确率，一目了然。学习记录保存在当前设备。', statsHtml());
     else if (page === 'settings') {
       app.innerHTML = shell('设置与数据', '无需账号，学习记录自动保存在当前设备。', settingsHtml());
-      if (activeTheme() === 'y2k') drawAvatar();
     }
     else app.innerHTML = shell({ practice: '题库练习', exam: '模拟考试', wrong: '错题本' }[page] || 'N1 LAB', page === 'practice' ? '选择题型，开始训练。当前为原创示范题与已审核在线题库。' : page === 'exam' ? '独立原创笔试练习；不包含听力，不代表 JLPT 官方模拟分数。' : '重新挑战做错的题，巩固薄弱知识点。', originalContent(page));
+    if (avatarAvailable()) drawAvatar();
   }
   function originalContent(p) {
     if (p === 'practice') return `<div class="grid">${[['all', '混合练习', '所有题型随机混合'], ['vocab', '文字・語彙', '词汇及表达'], ['grammar', '文法', '高级语法'], ['reading', '読解', '短篇阅读理解']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n}</strong><span>${d} · ${t === 'all' ? availableIds().length : availableIds().filter(id => Q[id]?.[0] === t).length} 题</span></button>`).join('')}</div><div class="card section"><h2>练习说明</h2><p class="sub">每题提交后可查看正确答案与中文解析；错题自动加入错题本。每次练习顺序会打乱，题目可重复练习。</p></div>`;
@@ -502,7 +542,7 @@
   window.addEventListener('beforeunload', flushStudy);
   window.addEventListener('pagehide', flushStudy);
   // Expose pure helpers and UI actions for regression tests and inline handlers.
-  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, updateAvatar, randomizeAvatar, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
+  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, updateAvatar, randomizeAvatar, applyAvatarPreset, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
   render = renderEnhanced;
   const requestedPage = typeof location !== 'undefined' ? location.hash.slice(1) : '';
   if (navs.some(([id]) => id === requestedPage)) page = requestedPage;

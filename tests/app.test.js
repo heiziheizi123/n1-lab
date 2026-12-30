@@ -199,7 +199,7 @@ test('calendar, daily encouragement and themed assets are wired into the page', 
 test('mobile controls and tactile button feedback are present', () => {
   assert.match(html, /position:fixed;left:0;right:0;bottom:0/);
   assert.match(html, /justify-items:center/);
-  assert.match(html, /\.nav span\{font-size:10px/);
+  assert.match(html, /\.nav span\{font-size:12px/);
   assert.match(html, /button:active:not\(:disabled\)/);
   assert.match(html, /tap-pulse/);
   assert.match(html, /aria-current/);
@@ -240,4 +240,24 @@ test('Y2K wardrobe unlocks with the theme and saves validated outfits', () => {
   assert.doesNotMatch(app.elements.get('app').innerHTML, /像素衣柜/);
   app.context.updateAvatar('hair', 2);
   assert.equal(app.state().settings.avatar.hair, 0);
+});
+
+test('home wardrobe is available before theme unlock and shares outfits with settings', () => {
+  const app = createApp();
+  assert.equal(app.enhancements.activeTheme(), 'light');
+  assert.match(app.elements.get('app').innerHTML, /像素衣柜/);
+  assert.match(app.elements.get('app').innerHTML, /奶油派对/);
+
+  app.context.applyAvatarPreset(3);
+  assert.equal(app.state().settings.avatar.hair, 5);
+  assert.equal(app.state().settings.avatar.accessory, 6);
+  assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.avatar.backdrop, 3);
+
+  app.state().studySeconds = 11 * 3600;
+  app.context.selectTheme('y2k');
+  app.go('settings');
+  assert.match(app.elements.get('app').innerHTML, /<option selected>侧边辫/);
+  app.context.updateAvatar('shoes', 4);
+  app.go('home');
+  assert.match(app.elements.get('app').innerHTML, /<option selected>丝带鞋/);
 });
