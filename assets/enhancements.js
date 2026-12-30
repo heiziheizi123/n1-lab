@@ -329,7 +329,7 @@
 
   function homeHtml() {
     const a = accuracy(state.history);
-    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${themeBackgroundPicker()}</div><div style="font-size:72px;opacity:.65">日本語</div></div>${activeTheme() === 'glass' ? '' : avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>${activeTheme() === 'glass' ? avatarStudioHtml() : ''}`;
+    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${themeBackgroundPicker()}</div><div style="font-size:72px;opacity:.65">日本語</div></div>${avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>`;
   }
   let calendarCursor = new Date(); calendarCursor.setDate(1);
   let selectedDay = date();
@@ -391,7 +391,7 @@
   }
 
   function avatarAvailable() {
-    return !session && (page === 'home' || (page === 'settings' && activeTheme() === 'y2k'));
+    return !session && activeTheme() === 'y2k' && (page === 'home' || page === 'settings');
   }
 
   function avatarStudioHtml() {

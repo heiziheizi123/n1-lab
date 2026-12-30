@@ -244,9 +244,19 @@ test('Y2K wardrobe unlocks with the theme and saves validated outfits', () => {
   assert.equal(app.state().settings.avatar.hair, 0);
 });
 
-test('home wardrobe is available before theme unlock and shares outfits with settings', () => {
+test('wardrobe is exclusive to Y2K and shares outfits between home and settings', () => {
   const app = createApp();
   assert.equal(app.enhancements.activeTheme(), 'light');
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /像素衣柜/);
+  app.state().studySeconds = 15 * 3600;
+  for (const theme of ['glass', 'custom']) {
+    app.context.selectTheme(theme);
+    assert.doesNotMatch(app.elements.get('app').innerHTML, /像素衣柜/);
+    app.go('settings');
+    assert.doesNotMatch(app.elements.get('app').innerHTML, /像素衣柜/);
+    app.go('home');
+  }
+  app.context.selectTheme('y2k');
   assert.match(app.elements.get('app').innerHTML, /像素衣柜/);
   assert.match(app.elements.get('app').innerHTML, /奶油派对/);
 
@@ -255,8 +265,6 @@ test('home wardrobe is available before theme unlock and shares outfits with set
   assert.equal(app.state().settings.avatar.accessory, 6);
   assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.avatar.backdrop, 3);
 
-  app.state().studySeconds = 11 * 3600;
-  app.context.selectTheme('y2k');
   app.go('settings');
   assert.match(app.elements.get('app').innerHTML, /<option selected>侧边辫/);
   app.context.updateAvatar('shoes', 4);
