@@ -673,3 +673,55 @@ body[data-theme="y2k"] .webcore-welcome-actions .btn {
   .webcore-home-grid { grid-template-columns: minmax(0, 1fr); }
   .webcore-home-grid .webcore-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Glitter-lettering treatment from early personal sites, with live selectable text. */
+body[data-theme="y2k"] .webcore-welcome .home-intro h1 {
+  font-family: "Hiragino Maru Gothic ProN", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-size: clamp(25px, 4.8vw, 46px);
+  font-weight: 900;
+  letter-spacing: .02em;
+  line-height: 1.22;
+  text-shadow: none;
+}
+body[data-theme="y2k"] .webcore-display-type {
+  font-family: "Bodoni 72", "Didot", Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 900;
+  white-space: nowrap;
+}
+body[data-theme="y2k"] :is(.webcore-directory, .webcore-scoreboard, .avatar-studio) h2 {
+  font-family: "Hiragino Maru Gothic ProN", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: .05em;
+}
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  body[data-theme="y2k"] .webcore-glitter {
+    background-color: #f5a6cb;
+    background-image: url("webcore-glitter-type.gif");
+    background-repeat: repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 1px #702048;
+    paint-order: stroke fill;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  body[data-theme="y2k"] .webcore-welcome .webcore-glitter {
+    -webkit-text-stroke-width: 2px;
+    filter: drop-shadow(1px 2px 0 #fff);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body[data-theme="y2k"] .webcore-glitter {
+      background-image: url("webcore-glitter-type-still.png");
+    }
+  }
+  @media (forced-colors: active) {
+    body[data-theme="y2k"] .webcore-glitter {
+      background: none;
+      -webkit-text-fill-color: CanvasText;
+      -webkit-text-stroke: 0;
+      filter: none;
+    }
+  }
+}

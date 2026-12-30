@@ -356,7 +356,7 @@
       ['学习日历', '打卡记录', "go('calendar')"]
     ];
     return `<section class="card webcore-directory section" aria-labelledby="webcore-directory-title">
-      <h2 id="webcore-directory-title">学习导航</h2>
+      <h2 id="webcore-directory-title"><span class="webcore-glitter">学习导航</span></h2>
       <div class="webcore-shortcuts">
         ${shortcuts.map(([title, description, action], index) => `
           <button type="button" class="webcore-shortcut" onclick="${action}">
@@ -370,7 +370,7 @@
   function webcoreHomeHtml(accuracyRate) {
     return `<div class="hero webcore-welcome">
       <div class="home-intro">
-        <h1>N1 LAB 学习小站</h1>
+        <h1><span class="webcore-glitter webcore-display-type">N1 LAB</span> <span class="webcore-glitter">学习小站</span></h1>
         <p>词汇、文法、阅读练习与模拟考试</p>
         <div class="webcore-welcome-actions"><button class="btn" onclick="startPractice('all')">开始混合练习</button></div>
         ${themeBackgroundPicker()}
@@ -382,7 +382,7 @@
       ${avatarStudioHtml()}
       <div class="webcore-home-status">
         <section class="card webcore-scoreboard" aria-labelledby="webcore-score-title">
-          <h2 id="webcore-score-title">学习记录</h2>
+          <h2 id="webcore-score-title"><span class="webcore-glitter">学习记录</span></h2>
           <dl>
             <div><dt>今日答题</dt><dd>${today().length} 题</dd></div>
             <div><dt>正确率</dt><dd>${accuracyRate === null ? '—' : accuracyRate + '%'}</dd></div>
@@ -468,7 +468,7 @@
     if (!avatarAvailable()) return '';
     const avatar = state.settings.avatar;
     return `<section class="avatar-studio section" aria-labelledby="avatar-title">
-      <h2 id="avatar-title">像素衣柜</h2>
+      <h2 id="avatar-title"><span class="webcore-glitter">像素衣柜</span></h2>
       <div class="avatar-presets" aria-label="套装">
         ${AVATAR_PRESETS.map((preset, index) => `<button type="button" onclick="applyAvatarPreset(${index})">${preset.name}</button>`).join('')}
       </div>
