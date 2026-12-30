@@ -120,14 +120,14 @@ body[data-theme="glass"] {
   --muted: #d5d3d3;
   --line: #ffffff4d;
   --blue: #d7d9e0;
-  --surface: #1a1a1faf;
-  --surface-soft: #141418de;
-  --nav-bg: #222329cf;
+  --surface: #17171d5e;
+  --surface-soft: #141418b8;
+  --nav-bg: #22232987;
   --nav-ink: #f5f4f2;
   --nav-active: #ffffff20;
   --hero-a: #15151b80;
   --shadow: 0 8px 24px #0004;
-  --glass-blur: blur(10px);
+  --glass-blur: blur(5px);
   --glass-wallpaper: none;
   color-scheme: dark;
 }
@@ -139,7 +139,7 @@ body[data-theme="glass"]:is([data-glass-background="peach"], [data-glass-backgro
   --glass-wallpaper: url("glass-cat.webp");
 }
 body[data-theme="glass"]:is([data-glass-background="peach"], [data-glass-background="ocean"])::before {
-  opacity: .62;
+  opacity: .77;
 }
 body[data-theme="glass"][data-glass-background="ocean"]::before {
   background-size: auto 145%;
@@ -206,7 +206,7 @@ body[data-theme][data-has-wallpaper="true"]::before {
 }
 body[data-theme="glass"][data-has-wallpaper="true"]::before {
   background: var(--uploaded-wallpaper) center / cover no-repeat var(--bg);
-  opacity: .58;
+  opacity: .72;
 }
 .theme-background-controls {
   display: flex;
@@ -676,7 +676,7 @@ body[data-theme="y2k"] .webcore-welcome-actions .btn {
 
 /* Glitter-lettering treatment from early personal sites, with live selectable text. */
 body[data-theme="y2k"] .webcore-welcome .home-intro h1 {
-  font-family: "Hiragino Maru Gothic ProN", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-family: "N1 Portal Lettering", "Hiragino Maru Gothic ProN", "PingFang SC", system-ui, sans-serif;
   font-size: clamp(25px, 4.8vw, 46px);
   font-weight: 900;
   letter-spacing: .02em;
@@ -684,13 +684,13 @@ body[data-theme="y2k"] .webcore-welcome .home-intro h1 {
   text-shadow: none;
 }
 body[data-theme="y2k"] .webcore-display-type {
-  font-family: "Bodoni 72", "Didot", Georgia, "Times New Roman", serif;
-  font-style: italic;
+  font-family: "N1 Portal Lettering", "Comic Sans MS", system-ui, sans-serif;
+  font-style: normal;
   font-weight: 900;
   white-space: nowrap;
 }
 body[data-theme="y2k"] :is(.webcore-directory, .webcore-scoreboard, .avatar-studio) h2 {
-  font-family: "Hiragino Maru Gothic ProN", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-family: "N1 Portal Lettering", "Hiragino Maru Gothic ProN", "PingFang SC", system-ui, sans-serif;
   font-weight: 900;
   letter-spacing: .05em;
 }
@@ -725,3 +725,39 @@ body[data-theme="y2k"] :is(.webcore-directory, .webcore-scoreboard, .avatar-stud
     }
   }
 }
+
+@font-face {
+  font-family: "N1 Portal Lettering";
+  src: url("zcool-kuaile-portal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+body[data-theme="y2k"] :is(.webcore-welcome .home-intro h1, .webcore-display-type, .webcore-directory h2, .webcore-scoreboard h2, .avatar-studio h2) {
+  font-weight: 400;
+}
+body[data-theme="y2k"] .webcore-welcome .home-intro h1 {
+  font-size: clamp(30px, 5vw, 51px);
+  letter-spacing: .02em;
+}
+body[data-theme="y2k"] .webcore-welcome .webcore-display-type {
+  display: inline-block;
+  transform: rotate(-5deg);
+  margin-right: .12em;
+}
+body[data-theme="y2k"] :is(.webcore-shortcut strong, .webcore-welcome-actions .btn, .webcore-scoreboard .btn) {
+  font-family: "N1 Portal Lettering", "Hiragino Maru Gothic ProN", "PingFang SC", system-ui, sans-serif;
+  font-weight: 400;
+}
+body[data-theme="y2k"] .webcore-shortcut strong { font-size: 19px; }
+@media (max-width: 660px) {
+  body[data-theme="y2k"] .webcore-shortcut strong { font-size: 17px; }
+}
+body[data-theme="glass"] :is(.hero, .card, .tile, .quote-card) {
+  box-shadow: inset 0 1px 0 #fff7, inset 0 -1px 0 #fff2, var(--shadow);
+}
+body[data-theme="glass"] :is(.hero, .card, .tile, .quote-card, .pill, .choice, .listitem) {
+  text-shadow: 0 1px 2px #15151c, 0 0 5px #15151c99;
+}
+body[data-theme="glass"] :is(button, .avatar-studio) { text-shadow: none; }
+body[data-theme="glass"] button:is(.tile, .choice) { text-shadow: 0 1px 2px #15151c; }
