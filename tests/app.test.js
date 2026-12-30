@@ -219,13 +219,15 @@ test('Y2K wardrobe unlocks with the theme and saves validated outfits', () => {
   assert.match(app.elements.get('app').innerHTML, /像素衣柜/);
 
   let painted = 0;
-  app.context.document.getElementById('avatar-canvas').getContext = () => ({
-    clearRect() {},
-    fillRect() { painted++; }
+  const output = { clearRect() {}, drawImage() {}, imageSmoothingEnabled: true };
+  app.context.document.getElementById('avatar-canvas').getContext = () => output;
+  app.context.document.createElement = () => ({
+    getContext: () => ({ fillRect() { painted++; } })
   });
   app.context.updateAvatar('hair', 2);
   app.context.updateAvatar('backdrop', 1);
   assert.ok(painted > 0);
+  assert.equal(output.imageSmoothingEnabled, false);
   assert.equal(app.elements.get('avatar-stage').dataset.backdrop, 1);
   assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.avatar.hair, 2);
 
@@ -293,4 +295,20 @@ test('theme wallpapers are saved separately and can be reset', async () => {
   app.context.resetWallpaper();
   assert.equal(app.context.document.body.dataset.hasWallpaper, 'false');
   assert.equal(app.state().settings.wallpapers.y2k, imageData);
+});
+
+test('Y2K palette persists and rejects unsupported colors', () => {
+  const app = createApp();
+  app.state().studySeconds = 11 * 3600;
+  app.context.selectTheme('y2k');
+  assert.match(app.elements.get('app').innerHTML, /网页配色/);
+  assert.match(app.elements.get('app').innerHTML, /width="36" height="54"/);
+  app.context.setY2kColor('mint');
+  app.context.setY2kColor('unknown');
+  assert.equal(app.context.document.body.dataset.y2kColor, 'mint');
+  assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.y2kColor, 'mint');
+  app.context.selectTheme('glass');
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /网页配色/);
+  app.context.selectTheme('y2k');
+  assert.match(app.elements.get('app').innerHTML, /value="mint" selected/);
 });

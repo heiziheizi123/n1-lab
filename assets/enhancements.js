@@ -6,6 +6,13 @@
   const wallpaperRequests = new Map();
   const validWallpaper = value => typeof value === 'string' &&
     value.length <= WALLPAPER_LIMIT && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+  const Y2K_COLORS = new Map([
+    ['pink', '草莓粉'],
+    ['lavender', '葡萄紫'],
+    ['mint', '薄荷绿'],
+    ['blue', '电玩蓝'],
+    ['cream', '奶油黄']
+  ]);
   const GLASS_BACKGROUNDS = new Map([
     ['peach', '猫咪黑白'],
     ['ocean', '猫咪近景'],
@@ -85,6 +92,7 @@
     state.sessions = Array.isArray(state.sessions) ? state.sessions : [];
     state.examHistory = Array.isArray(state.examHistory) ? state.examHistory : [];
     state.settings = state.settings && typeof state.settings === 'object' ? state.settings : {};
+    if (!Y2K_COLORS.has(state.settings.y2kColor)) state.settings.y2kColor = 'pink';
     if (state.settings.glassBackground === 'cat') state.settings.glassBackground = 'peach';
     if (!GLASS_BACKGROUNDS.has(state.settings.glassBackground)) state.settings.glassBackground = 'peach';
     const wallpapers = state.settings.wallpapers;
@@ -144,6 +152,7 @@
     const theme = activeTheme(), custom = customTheme();
     document.body.dataset.theme = theme;
     document.body.dataset.glassBackground = state.settings.glassBackground;
+    document.body.dataset.y2kColor = state.settings.y2kColor;
     document.body.style.removeProperty('--blue');
     document.body.style.removeProperty('--hero-a');
     document.body.style.removeProperty('--hero-b');
@@ -220,11 +229,28 @@
     const label = theme === 'glass' ? '玻璃背景' : 'Y2K 背景';
     const options = [...GLASS_BACKGROUNDS].map(([id, name]) =>
       `<option value="${id}" ${state.settings.glassBackground === id ? 'selected' : ''}>${name}</option>`).join('');
+    const palette = [...Y2K_COLORS].map(([id, name]) =>
+      `<option value="${id}" ${state.settings.y2kColor === id ? 'selected' : ''}>${name}</option>`).join('');
     return `<div class="theme-background-controls" role="group" aria-label="${label}">
       ${theme === 'glass' && !hasWallpaper ? `<label class="glass-picker">${label} <select onchange="setGlassBackground(this)">${options}</select></label>` : ''}
+      ${theme === 'y2k' ? `<label class="y2k-color-picker">网页配色 <select onchange="setY2kColor(this.value)">${palette}</select></label>` : ''}
       <label class="wallpaper-upload">${hasWallpaper ? '更换背景' : '上传背景'}<input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadWallpaper(this)"></label>
       ${hasWallpaper ? '<button class="wallpaper-reset" type="button" onclick="resetWallpaper()">恢复默认背景</button>' : ''}
     </div>`;
+  }
+
+  function setY2kColor(color) {
+    if (activeTheme() !== 'y2k' || !Y2K_COLORS.has(color)) return;
+    const previous = state.settings.y2kColor;
+    state.settings.y2kColor = color;
+    try { save(); }
+    catch {
+      state.settings.y2kColor = previous;
+      render();
+      alert('无法保存配色，请稍后再试。');
+      return;
+    }
+    document.body.dataset.y2kColor = color;
   }
 
   function setGlassBackground(select) {
@@ -378,7 +404,7 @@
       </div>
       <div class="avatar-workspace">
         <div id="avatar-stage" class="avatar-stage" data-backdrop="${avatar.backdrop}">
-          <canvas id="avatar-canvas" width="48" height="72" role="img" aria-label="当前角色造型">当前角色造型</canvas>
+          <canvas id="avatar-canvas" width="36" height="54" role="img" aria-label="当前角色造型">当前角色造型</canvas>
         </div>
         <div class="avatar-controls">
           ${Object.entries(AVATAR_OPTIONS).map(([key, options]) => `<label for="avatar-${key}">${AVATAR_LABELS[key]}
@@ -398,10 +424,14 @@
   function drawAvatar() {
     const avatar = state.settings.avatar;
     const canvas = document.getElementById('avatar-canvas');
-    const ctx = canvas?.getContext?.('2d');
+    const output = canvas?.getContext?.('2d');
+    if (!output) return;
+    const source = document.createElement('canvas');
+    source.width = 48;
+    source.height = 72;
+    const ctx = source.getContext('2d');
     if (!ctx) return;
     document.getElementById('avatar-stage').dataset.backdrop = avatar.backdrop;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
     const ink = '#39304f';
     const [skin, shade] = [['#ffe4cf','#de9c89'], ['#ffd0a9','#d99073'], ['#c88b67','#9b594b'], ['#8f5948','#633b38'], ['#e2ad77','#af7451'], ['#ab6d55','#773f38']][avatar.skin];
     const [hair, shine] = [['#ac628e','#e6a3c5'], ['#724937','#b77a55'], ['#443950','#776780'], ['#516c9f','#8facdb'], ['#428971','#93d9b5'], ['#bc9045','#f2d68b'], ['#73569b','#b497dd']][avatar.dye];
@@ -518,6 +548,9 @@
     } else if (avatar.accessory === 6) {
       [13, 33].forEach(x => rect('#fff4e5', x, 25, 2, 3));
     }
+    output.clearRect(0, 0, canvas.width, canvas.height);
+    output.imageSmoothingEnabled = false;
+    output.drawImage(source, 0, 0, canvas.width, canvas.height);
   }
 
   function updateAvatar(key, index) {
@@ -655,7 +688,7 @@
   window.addEventListener('beforeunload', flushStudy);
   window.addEventListener('pagehide', flushStudy);
   // Expose pure helpers and UI actions for regression tests and inline handlers.
-  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, setGlassBackground, uploadWallpaper, resetWallpaper, updateAvatar, randomizeAvatar, applyAvatarPreset, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
+  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, setGlassBackground, setY2kColor, uploadWallpaper, resetWallpaper, updateAvatar, randomizeAvatar, applyAvatarPreset, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
   render = renderEnhanced;
   const requestedPage = typeof location !== 'undefined' ? location.hash.slice(1) : '';
   if (navs.some(([id]) => id === requestedPage)) page = requestedPage;

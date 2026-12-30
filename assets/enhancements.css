@@ -235,26 +235,30 @@ body[data-theme="glass"][data-has-wallpaper="true"]::before {
 /* Pink personal-homepage layout, based on the Girls in Chat birthday page. */
 .webcore-ticker { display: none; }
 body[data-theme="y2k"] {
-  --bg: #ffe6f2;
-  --ink: #642344;
-  --muted: #853458;
-  --line: #de68a4;
-  --blue: #f6b2d3;
+  --retro-paper: #ffe6f2;
+  --retro-accent: #a81960;
+  --retro-edge: #db71ab;
+  --retro-light: color-mix(in srgb, var(--retro-edge) 30%, white);
+  --bg: var(--retro-paper);
+  --ink: color-mix(in srgb, var(--retro-accent) 56%, #1b1820);
+  --muted: color-mix(in srgb, var(--retro-accent) 65%, #24202a);
+  --line: var(--retro-edge);
+  --blue: var(--retro-light);
   --surface: #fff;
-  --surface-soft: #fff3f9;
-  --nav-bg: #fff0f7;
-  --nav-active: #ffd4e9;
-  --hero-a: #fff0f5;
-  --shadow: 4px 4px #f4a6cd;
-  font-family: "SimSun", "Songti SC", "MS Gothic", system-ui, sans-serif;
+  --surface-soft: color-mix(in srgb, var(--retro-paper) 40%, white);
+  --nav-bg: var(--surface-soft);
+  --nav-active: var(--retro-light);
+  --hero-a: var(--nav-bg);
+  --shadow: 4px 4px var(--retro-edge);
+  font-family: "MS PGothic", "SimSun", "Songti SC", "PMingLiU", serif;
 }
 body[data-theme="y2k"] .webcore-ticker {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 5px 8px;
-  border-bottom: 3px ridge #ffc7e4;
-  background: #a81960;
+  border-bottom: 3px ridge var(--retro-light);
+  background: var(--retro-accent);
   color: white;
   font-size: 14px;
   font-weight: 700;
@@ -276,9 +280,9 @@ body[data-theme="y2k"] .webcore-ticker {
 }
 .webcore-ticker button {
   flex: none;
-  border: 2px outset #ffc6e1;
-  background: #ffe1ef;
-  color: #642344;
+  border: 2px outset var(--retro-light);
+  background: var(--nav-active);
+  color: var(--ink);
   font-size: 13px;
 }
 body[data-theme="y2k"] .layout {
@@ -292,20 +296,20 @@ body[data-theme="y2k"] .side {
   width: 188px;
   padding: 12px;
   gap: 12px;
-  border: 3px outset #f083b8;
+  border: 5px ridge var(--retro-edge);
   box-shadow: var(--shadow);
 }
 body[data-theme="y2k"] .side .brand {
   padding: 5px 8px;
   color: white;
-  background: #aa1d64;
+  background: var(--retro-accent);
   font-size: 20px;
 }
 body[data-theme="y2k"] .side .brand span { color: #ffe2ed; }
 body[data-theme="y2k"] .nav {
-  border: 1px dotted #d474a9;
+  border: 1px dotted var(--retro-edge);
   border-radius: 0;
-  background: #fff8fc;
+  background: var(--surface-soft);
   color: var(--ink);
   padding: 8px;
 }
@@ -322,7 +326,7 @@ body[data-theme="y2k"] .main {
 body[data-theme="y2k"] :is(.top, .hero, .card, .tile, .quote-card, .avatar-studio) {
   min-width: 0;
   background: var(--surface);
-  border: 3px outset #f083b8;
+  border: 5px ridge var(--retro-edge);
   border-radius: 0;
   box-shadow: var(--shadow);
   overflow-wrap: anywhere;
@@ -332,7 +336,7 @@ body[data-theme="y2k"] :is(.top, .hero) {
   justify-items: center;
   gap: 10px;
   padding: 17px 14px;
-  background: #fff0f7;
+  background: var(--nav-bg);
   text-align: center;
 }
 body[data-theme="y2k"] .hero::after {
@@ -344,29 +348,29 @@ body[data-theme="y2k"] .hero::after {
 }
 body[data-theme="y2k"] .hero > div:last-child { display: none; }
 body[data-theme="y2k"] .hero h1 {
-  color: #a81960;
-  text-shadow: 2px 2px #ffc7e4;
+  color: var(--retro-accent);
+  text-shadow: 2px 2px var(--retro-light);
 }
 body[data-theme="y2k"] .hero .theme-background-controls { justify-content: center; }
 body[data-theme="y2k"] :is(.eyebrow, .avatar-studio h2) {
   color: #fff;
-  background: #aa1d64;
+  background: var(--retro-accent);
   padding: 5px 9px;
 }
 body[data-theme="y2k"] :is(.btn, .pill, .wallpaper-upload, .wallpaper-reset) {
-  border: 2px outset #efa4cb;
+  border: 2px outset var(--retro-edge);
   border-radius: 0;
-  background: #ffe4f1;
-  color: #642344;
+  background: var(--nav-active);
+  color: var(--ink);
   box-shadow: none;
 }
 body[data-theme="y2k"] :is(.btn, .wallpaper-reset):active { border-style: inset; }
 body[data-theme="y2k"] :is(.choice, .reading, .explain, .listitem) {
-  border: 1px dotted #d474a9;
+  border: 1px dotted var(--retro-edge);
   border-radius: 0;
-  background: #fff5fa;
+  background: var(--surface-soft);
 }
-body[data-theme="y2k"] .choice.selected { background: #ffd4e9; }
+body[data-theme="y2k"] .choice.selected { background: var(--nav-active); }
 body[data-theme="y2k"][data-has-wallpaper="true"]::before { opacity: .72; }
 @media (max-width: 600px) {
   body[data-theme="y2k"] .layout { padding: 9px; }
@@ -377,5 +381,43 @@ body[data-theme="y2k"][data-has-wallpaper="true"]::before { opacity: .72; }
 @media (prefers-reduced-motion: reduce) {
   .webcore-ticker-text { animation: none; width: auto; white-space: normal; }
   .webcore-ticker button { display: none; }
-  body[data-theme="y2k"] .hero::after { height: 0; border-bottom: 3px dotted #d474a9; }
+  body[data-theme="y2k"] .hero::after { height: 0; border-bottom: 3px dotted var(--retro-edge); }
+}
+
+body[data-theme="y2k"][data-y2k-color="lavender"] {
+  --retro-paper: #efe4ff; --retro-accent: #613b89; --retro-edge: #a887cc;
+}
+body[data-theme="y2k"][data-y2k-color="mint"] {
+  --retro-paper: #e5f5dd; --retro-accent: #315a37; --retro-edge: #83aa72;
+}
+body[data-theme="y2k"][data-y2k-color="blue"] {
+  --retro-paper: #e2eeff; --retro-accent: #2b4c92; --retro-edge: #7c9bd2;
+}
+body[data-theme="y2k"][data-y2k-color="cream"] {
+  --retro-paper: #fff1ce; --retro-accent: #73480b; --retro-edge: #cba353;
+}
+body[data-theme="y2k"] :is(.eyebrow, .brand, .webcore-ticker, h1, h2, h3, .footer) {
+  font-family: "Fixedsys", "Lucida Console", "Courier New", "MS Gothic", "SimSun", monospace;
+}
+body[data-theme="y2k"] :is(.nav, .btn, .wallpaper-upload, .wallpaper-reset, .y2k-color-picker select) {
+  border: 3px outset var(--retro-edge);
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+body[data-theme="y2k"] :is(.nav, .btn, .wallpaper-reset):active {
+  border-style: inset;
+}
+body[data-theme="y2k"] .nav.active {
+  border-style: inset;
+  background: var(--nav-active);
+}
+.y2k-color-picker { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+.y2k-color-picker select { min-height: 36px; padding: 3px 6px; }
+body[data-theme="y2k"] .avatar-stage {
+  border: 4px inset var(--retro-edge);
+}
+.avatar-stage canvas {
+  width: min(144px, 100%);
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
 }
