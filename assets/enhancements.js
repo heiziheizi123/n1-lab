@@ -327,9 +327,35 @@
     catch { alert('无法保存背景设置，请稍后再试。'); }
   }
 
+  function quickStartHtml() {
+    return `<div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>`;
+  }
+
+  function webcoreShortcutsHtml() {
+    const shortcuts = [
+      ['あ', '語彙练习', '读音 · 词义', "startPractice('vocab')"],
+      ['文', '文法练习', '句型 · 排序', "startPractice('grammar')"],
+      ['本', '読解练习', '文章 · 推论', "startPractice('reading')"],
+      ['◷', '模拟考试', '限时笔试', "go('exam')"],
+      ['✐', '错题本', '重做错题', "go('wrong')"],
+      ['▣', '学习日历', '打卡记录', "go('calendar')"]
+    ];
+    return `<section class="card webcore-directory section" aria-labelledby="webcore-directory-title">
+      <h2 id="webcore-directory-title">学习导航</h2>
+      <div class="webcore-shortcuts">
+        ${shortcuts.map(([icon, title, description, action]) => `
+          <button type="button" class="webcore-shortcut" onclick="${action}">
+            <span class="webcore-shortcut-icon" aria-hidden="true">${icon}</span>
+            <span><strong>${title}</strong><small>${description}</small></span>
+          </button>`).join('')}
+      </div>
+    </section>`;
+  }
+
   function homeHtml() {
     const a = accuracy(state.history);
-    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${themeBackgroundPicker()}</div><div style="font-size:72px;opacity:.65">日本語</div></div>${avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>`;
+    const y2k = activeTheme() === 'y2k';
+    return `<div class="hero"><div class="home-intro"><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${themeBackgroundPicker()}</div><div class="home-wordmark" style="font-size:72px;opacity:.65">日本語</div>${y2k ? '<img class="webcore-study-gif" src="assets/webcore-study.gif" alt="" width="107" height="201">' : ''}</div>${y2k ? webcoreShortcutsHtml() : ''}${avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div>${y2k ? '' : quickStartHtml()}`;
   }
   let calendarCursor = new Date(); calendarCursor.setDate(1);
   let selectedDay = date();

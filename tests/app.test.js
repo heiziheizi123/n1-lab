@@ -320,3 +320,18 @@ test('Y2K palette persists and rejects unsupported colors', () => {
   app.context.selectTheme('y2k');
   assert.match(app.elements.get('app').innerHTML, /value="mint" selected/);
 });
+
+test('Webcore directory links to the six learning destinations', () => {
+  const app = createApp();
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /webcore-directory/);
+  app.state().studySeconds = 11 * 3600;
+  app.context.selectTheme('y2k');
+  const home = app.elements.get('app').innerHTML;
+  assert.equal((home.match(/class="webcore-shortcut"/g) || []).length, 6);
+  for (const category of ['vocab', 'grammar', 'reading']) {
+    assert.ok(home.includes(`onclick="startPractice('${category}')"`));
+  }
+  for (const page of ['exam', 'wrong', 'calendar']) {
+    assert.ok(home.includes(`class="webcore-shortcut" onclick="go('${page}')"`));
+  }
+});

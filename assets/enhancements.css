@@ -463,3 +463,117 @@ body[data-theme="y2k"][data-has-wallpaper="false"]:not([data-y2k-color="pink"]):
     background-image: url("y2k-pink-tile-still.png");
   }
 }
+
+/* Compact, color-coded links and inset label strips for the Webcore portal. */
+body[data-theme="y2k"] .hero:has(.webcore-study-gif) {
+  grid-template-columns: minmax(0, 1fr) minmax(64px, 114px);
+  column-gap: 18px;
+  padding: 14px;
+  text-align: left;
+}
+body[data-theme="y2k"] .hero .home-intro { justify-self: start; }
+body[data-theme="y2k"] .hero .home-wordmark { display: none; }
+body[data-theme="y2k"] .hero .theme-background-controls { justify-content: start; }
+body[data-theme="y2k"] .hero .webcore-study-gif {
+  width: auto;
+  max-width: 100%;
+  height: clamp(72px, 14vw, 126px);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+body[data-theme="y2k"] .hero::after { grid-column: 1 / -1; }
+body[data-theme="y2k"] .webcore-directory { padding: 0 8px 8px; }
+.webcore-directory h2 {
+  padding: 5px 8px;
+  margin: 0 -8px 8px;
+  background: var(--retro-accent);
+  color: #fff;
+  font-size: 18px;
+  border-bottom: 3px double var(--retro-light);
+}
+.webcore-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.webcore-shortcut {
+  --link-ink: #4f2c7a;
+  --link-bg: #f1e4ff;
+  --link-edge: #b77bdc;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px;
+  border: 3px solid var(--link-edge);
+  border-top-color: #fff;
+  border-left-color: #fff;
+  box-shadow: 0 0 0 1px var(--link-edge), inset -2px -2px var(--link-edge);
+  background: var(--link-bg);
+  color: var(--link-ink);
+  text-align: left;
+}
+.webcore-shortcut:nth-child(2) { --link-ink: #175b3c; --link-bg: #e0f3d9; --link-edge: #78af8a; }
+.webcore-shortcut:nth-child(3) { --link-ink: #164d81; --link-bg: #dcf0ff; --link-edge: #70a6d1; }
+.webcore-shortcut:nth-child(4) { --link-ink: #8b3c13; --link-bg: #ffead2; --link-edge: #cf9560; }
+.webcore-shortcut:nth-child(5) { --link-ink: #8b1e50; --link-bg: #ffdeec; --link-edge: #d281a5; }
+.webcore-shortcut:nth-child(6) { --link-ink: #61500d; --link-bg: #fff4b8; --link-edge: #b5a15f; }
+.webcore-shortcut:hover strong { text-decoration: underline; }
+.webcore-shortcut:active { border-color: var(--link-edge); box-shadow: inset 2px 2px var(--link-edge); }
+.webcore-shortcut:focus-visible { outline: 2px dashed var(--link-ink); outline-offset: 2px; }
+.webcore-shortcut-icon {
+  flex: 0 0 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--link-ink);
+  background: #fffefb;
+  box-shadow: 2px 2px var(--link-edge);
+  font-family: "MS Gothic", "SimSun", monospace;
+  font-weight: 700;
+  line-height: 1;
+}
+.webcore-shortcut strong, .webcore-shortcut small { display: block; }
+.webcore-shortcut strong { font-size: 17px; }
+.webcore-shortcut small { font-size: 12px; margin-top: 2px; }
+body[data-theme="y2k"] .side nav { gap: 4px; }
+body[data-theme="y2k"] .nav {
+  --nav-icon-color: #824383;
+  background: var(--nav-active);
+}
+body[data-theme="y2k"] .nav:nth-child(3n+2) { --nav-icon-color: #277154; }
+body[data-theme="y2k"] .nav:nth-child(3n) { --nav-icon-color: #345d9b; }
+body[data-theme="y2k"] .nav .nav-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  background: #fff;
+  color: var(--nav-icon-color);
+  font-size: 14px;
+  vertical-align: middle;
+}
+body[data-theme="y2k"] .avatar-controls label {
+  padding: 3px;
+  border: 1px dotted var(--retro-edge);
+  background: var(--surface-soft);
+}
+body[data-theme="y2k"] :is(.avatar-presets button, .avatar-actions button) {
+  border: 3px outset var(--retro-edge);
+  border-radius: 0;
+  background: var(--nav-active);
+  color: var(--ink);
+}
+@media (max-width: 660px) {
+  .webcore-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .webcore-shortcut { gap: 5px; }
+  .webcore-shortcut strong { font-size: 15px; }
+  body[data-theme="y2k"] .nav .nav-icon { width: 17px; height: 17px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-theme="y2k"] .hero:has(.webcore-study-gif) { grid-template-columns: 1fr; }
+  .webcore-study-gif { display: none; }
+}
+.nav .nav-icon { font-size: inherit; }
