@@ -261,3 +261,36 @@ test('home wardrobe is available before theme unlock and shares outfits with set
   app.go('home');
   assert.match(app.elements.get('app').innerHTML, /<option selected>丝带鞋/);
 });
+
+test('theme wallpapers are saved separately and can be reset', async () => {
+  const app = createApp();
+  app.state().studySeconds = 11 * 3600;
+  let imageData = 'data:image/jpeg;base64,YQ==';
+  app.context.Image = class {
+    naturalWidth = 1500;
+    naturalHeight = 1000;
+    async decode() {}
+  };
+  app.context.document.createElement = () => ({
+    getContext: () => ({ fillRect() {}, drawImage() {} }),
+    toDataURL: () => imageData
+  });
+  const file = { type: 'image/jpeg', size: 2000 };
+
+  app.context.selectTheme('glass');
+  assert.match(app.elements.get('app').innerHTML, /上传背景/);
+  await app.context.uploadWallpaper({ files: [file] });
+  assert.equal(app.context.document.body.dataset.hasWallpaper, 'true');
+
+  app.context.selectTheme('y2k');
+  assert.equal(app.context.document.body.dataset.hasWallpaper, 'false');
+  imageData = 'data:image/jpeg;base64,Yg==';
+  await app.context.uploadWallpaper({ files: [file] });
+  assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.wallpapers.y2k, imageData);
+
+  app.context.selectTheme('glass');
+  assert.equal(app.state().settings.wallpapers.glass, 'data:image/jpeg;base64,YQ==');
+  app.context.resetWallpaper();
+  assert.equal(app.context.document.body.dataset.hasWallpaper, 'false');
+  assert.equal(app.state().settings.wallpapers.y2k, imageData);
+});

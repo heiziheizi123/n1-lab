@@ -2,6 +2,10 @@
 'use strict';
   const THEME_KEY = 'n1lab-theme-v01';
   const HOUR = 3600;
+  const WALLPAPER_LIMIT = 500_000;
+  const wallpaperRequests = new Map();
+  const validWallpaper = value => typeof value === 'string' &&
+    value.length <= WALLPAPER_LIMIT && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
   const GLASS_BACKGROUNDS = new Map([
     ['peach', '猫咪黑白'],
     ['ocean', '猫咪近景'],
@@ -82,6 +86,10 @@
     state.examHistory = Array.isArray(state.examHistory) ? state.examHistory : [];
     state.settings = state.settings && typeof state.settings === 'object' ? state.settings : {};
     if (!GLASS_BACKGROUNDS.has(state.settings.glassBackground)) state.settings.glassBackground = 'peach';
+    const wallpapers = state.settings.wallpapers;
+    state.settings.wallpapers = Object.fromEntries(['glass', 'y2k']
+      .filter(theme => validWallpaper(wallpapers?.[theme]))
+      .map(theme => [theme, wallpapers[theme]]));
     state.settings.avatar = normalizeAvatar(state.settings.avatar);
     state.studySeconds = safeInt(state.studySeconds);
     state.dailyStudy = state.dailyStudy && typeof state.dailyStudy === 'object' ? state.dailyStudy : {};
@@ -140,6 +148,10 @@
     document.body.style.removeProperty('--hero-b');
     document.body.style.removeProperty('--surface-soft');
     document.body.style.removeProperty('--page-background');
+    document.body.style.removeProperty('--uploaded-wallpaper');
+    const wallpaper = state.settings.wallpapers[theme];
+    document.body.dataset.hasWallpaper = String(Boolean(wallpaper));
+    if (wallpaper) document.body.style.setProperty('--uploaded-wallpaper', `url("${wallpaper}")`);
     if (theme === 'custom') {
       document.body.style.setProperty('--blue', custom.accent);
       document.body.style.setProperty('--hero-a', custom.a);
@@ -200,11 +212,18 @@
     const progress = nextTheme ? Math.min(100, totalHours() / nextTheme.hours * 100) : 100;
     return `<div class="card section"><div class="study-strip"><div><div class="sub">累计有效学习</div><div class="stat">${formatDuration(totalSeconds(), true)}</div></div><div class="progress-track" aria-label="下一个主题解锁进度"><span style="width:${progress}%"></span></div><div class="sub">${nextTheme ? `再学 ${formatDuration(Math.ceil((nextTheme.hours * HOUR - totalSeconds()) / 60) * 60, true)} 解锁「${nextTheme.name}」` : '全部主题已解锁，尽情装饰吧'}</div></div><p class="help-text">仅在打开练习或考试页面且页面可见时累计，每 10 秒自动保存；切到后台不会继续计时。</p></div>`;
   }
-  function glassBackgroundPicker() {
-    if (activeTheme() !== 'glass') return '';
-    const options = [...GLASS_BACKGROUNDS].map(([id, label]) =>
-      `<option value="${id}" ${state.settings.glassBackground === id ? 'selected' : ''}>${label}</option>`).join('');
-    return `<label class="glass-picker">玻璃背景 <select aria-label="玻璃背景" onchange="setGlassBackground(this)">${options}</select></label>`;
+  function themeBackgroundPicker() {
+    const theme = activeTheme();
+    if (theme !== 'glass' && theme !== 'y2k') return '';
+    const hasWallpaper = Boolean(state.settings.wallpapers[theme]);
+    const label = theme === 'glass' ? '玻璃背景' : 'Y2K 背景';
+    const options = [...GLASS_BACKGROUNDS].map(([id, name]) =>
+      `<option value="${id}" ${state.settings.glassBackground === id ? 'selected' : ''}>${name}</option>`).join('');
+    return `<div class="theme-background-controls" role="group" aria-label="${label}">
+      ${theme === 'glass' && !hasWallpaper ? `<label class="glass-picker">${label} <select onchange="setGlassBackground(this)">${options}</select></label>` : ''}
+      <label class="wallpaper-upload">${hasWallpaper ? '更换背景' : '上传背景'}<input type="file" accept="image/png,image/jpeg,image/webp" onchange="uploadWallpaper(this)"></label>
+      ${hasWallpaper ? '<button class="wallpaper-reset" type="button" onclick="resetWallpaper()">恢复默认背景</button>' : ''}
+    </div>`;
   }
 
   function setGlassBackground(select) {
@@ -215,9 +234,75 @@
     save();
   }
 
+  async function uploadWallpaper(input) {
+    const theme = activeTheme();
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || (theme !== 'glass' && theme !== 'y2k')) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 12 * 1024 * 1024) {
+      alert('请选择 12 MB 以内的 JPG、PNG 或 WebP 图片。');
+      return;
+    }
+    const settings = state.settings;
+    const request = {};
+    wallpaperRequests.set(theme, request);
+    const source = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      if (state.settings !== settings || wallpaperRequests.get(theme) !== request) return;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      let scale = Math.min(1, 1440 / Math.max(image.naturalWidth, image.naturalHeight));
+      let result;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+        result = canvas.toDataURL('image/jpeg', .78);
+        if (validWallpaper(result)) break;
+        scale *= .72;
+      }
+      if (!validWallpaper(result)) throw new Error('图片压缩失败，请换一张图片。');
+      saveWallpaper(theme, result);
+    } catch (error) {
+      if (wallpaperRequests.get(theme) === request && state.settings === settings) {
+        alert(error.name === 'QuotaExceededError' ? '浏览器存储空间不足，原背景已保留。' : '无法保存这张背景，请试试另一张图片。');
+      }
+    } finally {
+      URL.revokeObjectURL(source);
+      if (wallpaperRequests.get(theme) === request) wallpaperRequests.delete(theme);
+    }
+  }
+
+  function saveWallpaper(theme, image) {
+    const previous = state.settings.wallpapers;
+    const next = { ...previous };
+    if (image) next[theme] = image;
+    else delete next[theme];
+    state.settings.wallpapers = next;
+    try { save(); }
+    catch (error) {
+      state.settings.wallpapers = previous;
+      throw error;
+    }
+    if (activeTheme() === theme) render();
+  }
+
+  function resetWallpaper() {
+    const theme = activeTheme();
+    if (theme !== 'glass' && theme !== 'y2k') return;
+    wallpaperRequests.delete(theme);
+    try { saveWallpaper(theme, null); }
+    catch { alert('无法保存背景设置，请稍后再试。'); }
+  }
+
   function homeHtml() {
     const a = accuracy(state.history);
-    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${glassBackgroundPicker()}</div><div style="font-size:72px;opacity:.65">日本語</div></div>${activeTheme() === 'glass' ? '' : avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>${activeTheme() === 'glass' ? avatarStudioHtml() : ''}`;
+    return `<div class="hero"><div><div class="eyebrow">READY FOR YOUR NEXT STEP?</div><h1>今日，也向 N1 前进一步。</h1><p>从一个词汇、一段阅读开始。无需登录，答题进度与学习时长会自动保存在本机。</p><button class="btn" onclick="go('practice')">开始今日练习 →</button>${themeBackgroundPicker()}</div><div style="font-size:72px;opacity:.65">日本語</div></div>${activeTheme() === 'glass' ? '' : avatarStudioHtml()}${quoteCard()}${studyStripHtml()}<div class="grid section"><div class="card"><div class="sub">今日答题</div><div class="stat">${today().length} <small style="font-size:14px">题</small></div><div class="sub">每天一点，积累更稳</div></div><div class="card"><div class="sub">累计正确率</div><div class="stat">${a.rate === null ? '—' : a.rate + '%'}</div><div class="bar"><div class="fill" style="width:${a.rate || 0}%"></div></div><div class="sub">${a.total} 次已作答</div></div><div class="card"><div class="sub">错题待复习</div><div class="stat">${state.wrong.length} <small style="font-size:14px">题</small></div><button class="btn secondary" onclick="go('wrong')">复习错题 →</button></div></div><div class="section"><h2>快捷开始</h2><div class="grid">${[['vocab', '語彙训练', '读音 · 词义 · 用法'], ['grammar', '文法训练', 'N1 语法 · 语境判断'], ['reading', '読解训练', '论点 · 推理 · 细节']].map(([t, n, d]) => `<button class="tile" onclick="startPractice('${t}')"><strong>${n} ↗</strong><span>${d}</span></button>`).join('')}</div></div>${activeTheme() === 'glass' ? avatarStudioHtml() : ''}`;
   }
   let calendarCursor = new Date(); calendarCursor.setDate(1);
   let selectedDay = date();
@@ -463,7 +548,7 @@
   function resetAvatar() { storeAvatar(null); }
 
   function settingsHtml() {
-    return `<div class="split"><div class="card"><h2>本地资料</h2><div class="form"><label for="nickname">显示昵称</label><input id="nickname" maxlength="25" value="${enhEsc(state.name)}"><button class="btn" onclick="state.name=$('nickname').value.trim()||'学习者';save();alert('已保存')">保存昵称</button><button class="btn secondary" onclick="exportData()">导出学习数据 JSON</button><label for="importfile">导入学习数据 JSON</label><input type="file" accept="application/json" id="importfile" onchange="importData(event)"></div></div><div class="card"><h2>数据保存方式</h2><div class="tag">本机自动保存</div><p class="sub">无需登录。学习记录、学时和装饰保存在此浏览器中；换设备或清除浏览器数据前，请先导出 JSON 备份。已审核题库会自动在线更新。</p><p class="sub">累计有效学习：<strong>${formatDuration(totalSeconds(), true)}</strong></p><button class="btn outline" onclick="if(confirm('确定删除本机全部学习数据？')){localStorage.removeItem(dbKey);location.reload()}">清除本机数据</button></div></div><div class="card section"><h2>外观与装饰</h2><p class="sub">基础浅色始终可用。学习时长达到门槛后自动解锁对应主题。</p><div class="theme-grid">${themeOptionsHtml()}</div>${glassBackgroundPicker()}${avatarStudioHtml()}${customEditorHtml()}</div>`;
+    return `<div class="split"><div class="card"><h2>本地资料</h2><div class="form"><label for="nickname">显示昵称</label><input id="nickname" maxlength="25" value="${enhEsc(state.name)}"><button class="btn" onclick="state.name=$('nickname').value.trim()||'学习者';save();alert('已保存')">保存昵称</button><button class="btn secondary" onclick="exportData()">导出学习数据 JSON</button><label for="importfile">导入学习数据 JSON</label><input type="file" accept="application/json" id="importfile" onchange="importData(event)"></div></div><div class="card"><h2>数据保存方式</h2><div class="tag">本机自动保存</div><p class="sub">无需登录。学习记录、学时和装饰保存在此浏览器中；换设备或清除浏览器数据前，请先导出 JSON 备份。已审核题库会自动在线更新。</p><p class="sub">累计有效学习：<strong>${formatDuration(totalSeconds(), true)}</strong></p><button class="btn outline" onclick="if(confirm('确定删除本机全部学习数据？')){localStorage.removeItem(dbKey);location.reload()}">清除本机数据</button></div></div><div class="card section"><h2>外观与装饰</h2><p class="sub">基础浅色始终可用。学习时长达到门槛后自动解锁对应主题。</p><div class="theme-grid">${themeOptionsHtml()}</div>${themeBackgroundPicker()}${avatarStudioHtml()}${customEditorHtml()}</div>`;
   }
   function renderCalendar() { $('app').innerHTML = shell('学习日历', '每一次学习都有迹可循。点击日期查看当天时长、作答和正确率。', `<div class="grid"><div class="card"><div class="sub">累计学习</div><div class="stat">${formatDuration(totalSeconds(), true)}</div></div><div class="card"><div class="sub">本月学习</div><div class="stat">${formatDuration(Object.entries(state.dailyStudy).filter(([d]) => d.startsWith(`${calendarCursor.getFullYear()}-${String(calendarCursor.getMonth() + 1).padStart(2, '0')}`)).reduce((sum, [, s]) => sum + s, 0), true)}</div></div><div class="card"><div class="sub">本月打卡</div><div class="stat">${new Set(state.history.filter(x => String(x.day || '').startsWith(`${calendarCursor.getFullYear()}-${String(calendarCursor.getMonth() + 1).padStart(2, '0')}`)).map(x => x.day)).size} <small style="font-size:14px">天</small></div></div></div>${calendarHtml()}`); }
   function renderEnhanced() {
@@ -569,7 +654,7 @@
   window.addEventListener('beforeunload', flushStudy);
   window.addEventListener('pagehide', flushStudy);
   // Expose pure helpers and UI actions for regression tests and inline handlers.
-  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, setGlassBackground, updateAvatar, randomizeAvatar, applyAvatarPreset, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
+  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, setGlassBackground, uploadWallpaper, resetWallpaper, updateAvatar, randomizeAvatar, applyAvatarPreset, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
   render = renderEnhanced;
   const requestedPage = typeof location !== 'undefined' ? location.hash.slice(1) : '';
   if (navs.some(([id]) => id === requestedPage)) page = requestedPage;

@@ -271,3 +271,32 @@ body[data-theme="y2k"] .choice.selected { background: #edf4dd; }
 .avatar-stage[data-backdrop="3"] { background: #fff0cd; }
 .avatar-stage[data-backdrop="4"] { background: #8d73ac; }
 .avatar-stage[data-backdrop="5"] { background: #b7dcf6; }
+
+body[data-theme][data-has-wallpaper="true"]::before {
+  background: var(--uploaded-wallpaper) center / cover no-repeat var(--bg);
+}
+body[data-theme="glass"][data-has-wallpaper="true"]::before { opacity: .58; }
+body[data-theme="y2k"][data-has-wallpaper="true"]::before { opacity: .72; }
+.theme-background-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.theme-background-controls .glass-picker { margin-top: 0; }
+.wallpaper-upload, .wallpaper-reset {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  cursor: pointer;
+}
+.wallpaper-upload:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.wallpaper-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+body[data-theme="y2k"] :is(.wallpaper-upload, .wallpaper-reset) { border-radius: 2px; }
