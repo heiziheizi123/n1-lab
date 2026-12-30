@@ -212,3 +212,16 @@ body[data-theme="glass"] .hero::after {
   min-height: 40px; padding: 4px 8px; border: 1px solid #fff; border-radius: 9px;
   background-color: #fffd; color: var(--ink);
 }
+
+/* Use the original Paint and Headpat crops alongside the pixel popup. */
+body[data-theme="y2k"] .card {
+  border-width: 19px 5px 6px;
+  border-image: url("y2k-frame-paint.png") 15 5 6 5 stretch;
+}
+body[data-theme="y2k"] :is(.choice, .reading, .explain) {
+  border-image: url("y2k-frame-paint.png") 5 stretch;
+}
+body[data-theme="y2k"] .quote-card {
+  border-width: 30px 6px 6px;
+  border-image: url("y2k-frame-headpat.png") 28 6 6 6 stretch;
+}
