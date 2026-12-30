@@ -7,7 +7,8 @@
   const validWallpaper = value => typeof value === 'string' &&
     value.length <= WALLPAPER_LIMIT && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
   const GLASS_BACKGROUNDS = new Map([
-    ['peach', '猫咪黑白'],
+    ['peach', '纯深灰'],
+    ['cat', '猫咪黑白'],
     ['ocean', '猫咪近景'],
     ['mint', '石墨黑'],
     ['lilac', '烟灰色']
@@ -159,8 +160,8 @@
       document.body.style.setProperty('--surface-soft', custom.b);
       document.body.style.setProperty('--page-background', custom.a);
     }
-    document.documentElement.style.setProperty('--theme-color', theme === 'glass' ? '#141416' : theme === 'y2k' ? '#fdf0f2' : '#faf6f1');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'glass' ? '#141416' : theme === 'y2k' ? '#fdf0f2' : '#faf6f1');
+    document.documentElement.style.setProperty('--theme-color', theme === 'glass' ? '#141416' : theme === 'y2k' ? '#f8dce8' : '#faf6f1');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'glass' ? '#141416' : theme === 'y2k' ? '#f8dce8' : '#faf6f1');
     document.getElementById('collage-layer')?.remove();
     if (theme === 'custom' && custom.collage.length) {
       const layer = document.createElement('div');

@@ -168,11 +168,17 @@ body[data-theme="glass"] {
   --hero-a: #15151b80;
   --shadow: 0 8px 24px #0004;
   --glass-blur: blur(10px);
-  --glass-wallpaper: url("glass-cat.webp");
+  --glass-wallpaper: none;
   color-scheme: dark;
 }
 body[data-theme="glass"]::before {
-  background: var(--glass-wallpaper) center 55% / cover no-repeat #141416;
+  background: var(--glass-wallpaper) center 55% / cover no-repeat var(--bg);
+  opacity: 1;
+}
+body[data-theme="glass"]:is([data-glass-background="cat"], [data-glass-background="ocean"]) {
+  --glass-wallpaper: url("glass-cat.webp");
+}
+body[data-theme="glass"]:is([data-glass-background="cat"], [data-glass-background="ocean"])::before {
   opacity: .62;
 }
 body[data-theme="glass"][data-glass-background="ocean"]::before {
@@ -229,7 +235,7 @@ body[data-theme="glass"] .avatar-studio { color: #39263e; color-scheme: light; }
 }
 
 body[data-theme="y2k"] {
-  --bg: #eeeef1;
+  --bg: #f8dce8;
   --ink: #262333;
   --muted: #645e6d;
   --line: #c8c4cc;
@@ -244,11 +250,12 @@ body[data-theme="y2k"] {
 body[data-theme="y2k"] :is(.side, .hero) {
   background: #f4f8e8;
   border-image: url("y2k-frame-jade.png") 15 5 8 5 stretch;
+  border-width: 16px 5px 8px;
 }
 body[data-theme="y2k"] :is(.card, .tile, .quote-card, .top) {
   background: #fff;
   border: solid #d6a3bf;
-  border-width: 16px 5px 6px;
+  border-width: 16px 5px 8px;
   border-image: url("y2k-frame-rose.png") 15 5 8 5 stretch;
   border-radius: 0;
 }
@@ -258,7 +265,7 @@ body[data-theme="y2k"] :is(.choice, .reading, .explain) {
 body[data-theme="y2k"] .avatar-studio {
   background: #fff6fa;
   border-image: url("y2k-frame-rose.png") 15 5 8 5 stretch;
-  border-width: 20px 5px 7px;
+  border-width: 16px 5px 8px;
 }
 body[data-theme="y2k"] :is(.btn, .nav, .theme-option) { border-radius: 2px; }
 body[data-theme="y2k"] .choice.selected { background: #edf4dd; }
@@ -275,7 +282,10 @@ body[data-theme="y2k"] .choice.selected { background: #edf4dd; }
 body[data-theme][data-has-wallpaper="true"]::before {
   background: var(--uploaded-wallpaper) center / cover no-repeat var(--bg);
 }
-body[data-theme="glass"][data-has-wallpaper="true"]::before { opacity: .58; }
+body[data-theme="glass"][data-has-wallpaper="true"]::before {
+  background: var(--uploaded-wallpaper) center / cover no-repeat var(--bg);
+  opacity: .58;
+}
 body[data-theme="y2k"][data-has-wallpaper="true"]::before { opacity: .72; }
 .theme-background-controls {
   display: flex;
@@ -300,3 +310,32 @@ body[data-theme="y2k"][data-has-wallpaper="true"]::before { opacity: .72; }
 .wallpaper-upload:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
 .wallpaper-upload input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
 body[data-theme="y2k"] :is(.wallpaper-upload, .wallpaper-reset) { border-radius: 2px; }
+
+/* The window artwork owns the outer edge. Content begins below its title strip. */
+body[data-theme="y2k"] :is(.side, .hero, .card, .tile, .quote-card, .top, .avatar-studio, .choice, .reading, .explain) {
+  background-clip: padding-box;
+}
+body[data-theme="y2k"] :is(.top, .hero, .card, .tile, .quote-card) {
+  padding: clamp(12px, 2vw, 22px);
+  overflow-wrap: anywhere;
+}
+body[data-theme="y2k"] :is(.eyebrow, .brand, .avatar-studio h2) {
+  background: transparent;
+  box-shadow: none;
+}
+body[data-theme="y2k"] .top { flex-wrap: wrap; }
+body[data-theme="y2k"] .top .pill {
+  border: 1px solid #d6adbf;
+  border-image: none;
+  border-radius: 2px;
+  background: #fff5fa;
+  box-shadow: none;
+}
+body[data-theme="y2k"] .avatar-studio h2 {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e6c7d9;
+}
+body[data-theme="y2k"] .hero > div:last-child { display: none; }
+@media (max-width: 600px) {
+  body[data-theme="y2k"] .side { border-width: 5px 0 0; }
+}
