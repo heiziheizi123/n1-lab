@@ -209,3 +209,35 @@ test('mobile controls and tactile button feedback are present', () => {
   assert.match(html, /prefers-reduced-motion/);
 });
 
+
+test('Y2K wardrobe unlocks with the theme and saves validated outfits', () => {
+  const app = createApp();
+  app.go('settings');
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /像素衣柜/);
+  app.state().studySeconds = 11 * 3600;
+  app.context.selectTheme('y2k');
+  assert.match(app.elements.get('app').innerHTML, /像素衣柜/);
+
+  let painted = 0;
+  app.context.document.getElementById('avatar-canvas').getContext = () => ({
+    clearRect() {},
+    fillRect() { painted++; }
+  });
+  app.context.updateAvatar('hair', 2);
+  app.context.updateAvatar('backdrop', 1);
+  assert.ok(painted > 0);
+  assert.equal(app.elements.get('avatar-stage').dataset.backdrop, 1);
+  assert.equal(JSON.parse(app.storage.get('n1lab-v01')).settings.avatar.hair, 2);
+
+  app.state().settings.avatar = { shoes: 999, dye: 3 };
+  app.enhancements.migrateState();
+  assert.equal(app.state().settings.avatar.shoes, 0);
+  assert.equal(app.state().settings.avatar.dye, 3);
+  app.context.resetAvatar();
+  assert.equal(app.state().settings.avatar.dye, 0);
+
+  app.context.selectTheme('light');
+  assert.doesNotMatch(app.elements.get('app').innerHTML, /像素衣柜/);
+  app.context.updateAvatar('hair', 2);
+  assert.equal(app.state().settings.avatar.hair, 0);
+});

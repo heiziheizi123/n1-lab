@@ -75,6 +75,7 @@
     state.sessions = Array.isArray(state.sessions) ? state.sessions : [];
     state.examHistory = Array.isArray(state.examHistory) ? state.examHistory : [];
     state.settings = state.settings && typeof state.settings === 'object' ? state.settings : {};
+    state.settings.avatar = normalizeAvatar(state.settings.avatar);
     state.studySeconds = safeInt(state.studySeconds);
     state.dailyStudy = state.dailyStudy && typeof state.dailyStudy === 'object' ? state.dailyStudy : {};
     for (const key of Object.keys(state.dailyStudy)) state.dailyStudy[key] = safeInt(state.dailyStudy[key]);
@@ -224,8 +225,178 @@
     const c = customTheme();
     return `<div class="section"><h2>DIY 装饰工作台</h2><p class="sub">用简单的话描述你想要的改变，或直接选择颜色、贴纸和图片。所有改动都会自动保存。</p><div class="form"><label for="theme-description">一句话描述</label><input id="theme-description" maxlength="120" placeholder="例如：改成温柔的粉色，加一点梦幻星星" value="${enhEsc(c.description || '')}" oninput="describeTheme(this.value)"><div class="help-text">支持识别：粉／橙／绿／黄／杏、可爱／温柔／梦幻／清爽／复古、星星／花朵／月亮，以及暖色 #RRGGBB 色值（不含蓝紫色）。没有识别到颜色时保留当前配色。</div><div class="editor-row"><label>背景色 A<input class="color-input" type="color" value="${c.a}" onchange="updateCustom('a',this.value)"></label><label>背景色 B<input class="color-input" type="color" value="${c.b}" onchange="updateCustom('b',this.value)"></label></div><label>按钮与强调色<input class="color-input" type="color" value="${c.accent}" onchange="updateCustom('accent',this.value)"></label><div><div class="sub">点选贴纸</div><div class="sticker-row">${STICKERS.map(s => `<button class="sticker ${c.stickers.includes(s) ? 'active' : ''}" onclick="toggleSticker('${s}')" aria-label="贴纸 ${s}">${s}</button>`).join('')}</div></div><label class="upload-label">上传图片，拼贴背景（最多 6 张，自动压缩保存）<input type="file" accept="image/png,image/jpeg,image/webp" multiple onchange="uploadCollage(event)"></label><div class="collage-list">${c.collage.map((src, i) => `<div><img class="collage-thumb" src="${src}" alt="拼贴图片 ${i + 1}"><button class="btn outline mini-btn" onclick="removeCollage(${i})">移除</button></div>`).join('')}</div><div class="custom-preview" id="custom-preview"><strong>你的 N1 小天地</strong><div>${c.stickers.map(s => `<span style="font-size:26px;margin-left:5px">${s}</span>`).join('')}</div></div><div class="row"><button class="btn" onclick="applyCustomTheme()">应用并预览</button><button class="btn outline" onclick="resetCustom()">恢复默认装饰</button></div></div></div>`;
   }
+  const AVATAR_OPTIONS = {
+    skin: ['瓷白', '蜜桃', '暖棕', '深棕'],
+    hair: ['齐肩短发', '双马尾', '长直发', '短卷发'],
+    dye: ['莓果粉', '栗子棕', '墨黑', '雾霾蓝'],
+    face: ['微笑', '眨眼', '脸红'],
+    top: ['水手上衣', '星星卫衣', '机车夹克'],
+    bottom: ['百褶裙', '喇叭裤', '短裤'],
+    shoes: ['玛丽珍', '厚底靴', '运动鞋'],
+    accessory: ['无', '星星发夹', '蝴蝶结', '耳机'],
+    backdrop: ['粉色棋盘', '蓝色星空', '薄荷网格']
+  };
+  const AVATAR_LABELS = { skin: '肤色', hair: '发型', dye: '发色', face: '表情', top: '上衣', bottom: '下装', shoes: '鞋子', accessory: '配饰', backdrop: '背景' };
+
+  function normalizeAvatar(value) {
+    return Object.fromEntries(Object.entries(AVATAR_OPTIONS).map(([key, options]) => {
+      const index = value?.[key];
+      return [key, Number.isInteger(index) && index >= 0 && index < options.length ? index : 0];
+    }));
+  }
+
+  function avatarStudioHtml() {
+    if (activeTheme() !== 'y2k') return '';
+    const avatar = state.settings.avatar;
+    return `<section class="avatar-studio section" aria-labelledby="avatar-title">
+      <h2 id="avatar-title">像素衣柜</h2>
+      <div class="avatar-workspace">
+        <div id="avatar-stage" class="avatar-stage" data-backdrop="${avatar.backdrop}">
+          <canvas id="avatar-canvas" width="48" height="72" role="img" aria-label="当前角色造型">当前角色造型</canvas>
+        </div>
+        <div class="avatar-controls">
+          ${Object.entries(AVATAR_OPTIONS).map(([key, options]) => `<label for="avatar-${key}">${AVATAR_LABELS[key]}
+            <select id="avatar-${key}" onchange="updateAvatar('${key}',this.selectedIndex)">
+              ${options.map((label, index) => `<option ${avatar[key] === index ? 'selected' : ''}>${label}</option>`).join('')}
+            </select></label>`).join('')}
+          <div class="avatar-actions">
+            <button type="button" onclick="randomizeAvatar()">随机搭配</button>
+            <button type="button" onclick="resetAvatar()">恢复默认</button>
+          </div>
+        </div>
+      </div>
+      <p class="avatar-status">造型自动保存在本机</p>
+    </section>`;
+  }
+
+  function drawAvatar() {
+    const avatar = state.settings.avatar;
+    const canvas = document.getElementById('avatar-canvas');
+    const ctx = canvas?.getContext?.('2d');
+    if (!ctx) return;
+    document.getElementById('avatar-stage').dataset.backdrop = avatar.backdrop;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const ink = '#39304f';
+    const [skin, shade] = [['#ffe4cf','#de9c89'], ['#ffd0a9','#d99073'], ['#c88b67','#9b594b'], ['#8f5948','#633b38']][avatar.skin];
+    const [hair, shine] = [['#ac628e','#e6a3c5'], ['#724937','#b77a55'], ['#443950','#776780'], ['#516c9f','#8facdb']][avatar.dye];
+    const [top, trim] = [['#7797d0','#e5f3ff'], ['#d280aa','#ffe0ef'], ['#4e4b6c','#a6a5d2']][avatar.top];
+    const rect = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+
+    // Hair behind the body, then clothing, then the face and fringe.
+    const hairBack = [
+      [[11, 12, 26, 21]],
+      [[6, 14, 9, 25], [33, 14, 9, 25]],
+      [[10, 13, 28, 30]],
+      [[9, 12, 30, 16], [12, 8, 24, 22]]
+    ][avatar.hair];
+    hairBack.forEach(([x,y,w,h]) => {
+      rect(ink,x,y,w,h);
+      rect(hair,x+1,y+1,w-2,h-2);
+      rect(shine,x+2,y+3,2,h-7);
+    });
+
+    rect(shade, 21, 27, 6, 8);
+    rect(shade, 11, 40, 5, 10);
+    rect(shade, 32, 40, 5, 10);
+    rect(skin, 12, 40, 3, 8);
+    rect(skin, 33, 40, 3, 8);
+    [17, 26].forEach(x => {
+      rect(shade, x, 48, 6, 16);
+      rect(skin, x+1, 49, 4, 14);
+    });
+
+    const bottom = ['#685e9d', '#465b86', '#ac628e'][avatar.bottom];
+    rect(ink, 15, 45, 18, 5);
+    if (avatar.bottom === 0) {
+      rect(ink, 13, 49, 22, 8);
+      rect(bottom, 14, 49, 20, 7);
+      [17, 22, 28].forEach(x => rect('#ab9ed4', x, 51, 1, 5));
+    } else {
+      const hem = avatar.bottom === 1 ? 63 : 54;
+      [15, 25].forEach(x => {
+        rect(ink, x, 49, 8, hem-49);
+        rect(bottom, x+1, 49, 6, hem-50);
+        rect('#a4a9d1', x+2, 51, 1, hem-52);
+      });
+    }
+    [15, 25].forEach(x => {
+      const sole = ['#593755', '#4d4664', '#7496ce'][avatar.shoes];
+      const y = avatar.shoes === 1 ? 60 : 63;
+      rect(ink, x, y, 8, 69-y);
+      rect(sole, x+1, y+1, 6, 67-y);
+      rect('#f5e7fd', x+1, avatar.shoes === 2 ? 67 : y+1, 6, 1);
+    });
+
+    rect(ink, 12, 34, 24, 7);
+    rect(ink, 15, 33, 18, 14);
+    rect(top, 13, 35, 22, 5);
+    rect(top, 16, 34, 16, 12);
+    rect(trim, 20, 34, 8, 2);
+    rect(trim, 23, 36, 2, avatar.top === 2 ? 9 : 4);
+    if (avatar.top === 1) {
+      rect(trim, 20, 40, 8, 2);
+      rect(trim, 23, 38, 2, 6);
+    }
+
+    rect(ink, 13, 9, 22, 18);
+    rect(ink, 16, 7, 16, 23);
+    rect(skin, 14, 13, 20, 12);
+    rect(skin, 17, 13, 14, 16);
+    rect(shade, 18, 28, 12, 1);
+    rect(hair, 14, 10, 20, 5);
+    rect(hair, 17, 8, 14, 3);
+    rect(hair, 14, 13, 5, 6);
+    rect(hair, 19, 13, 4, 3);
+    rect(hair, 29, 14, 5, 5);
+    rect(shine, 17, 10, 11, 1);
+    [18, 27].forEach(x => {
+      const eyeHeight = avatar.face === 1 && x === 27 ? 1 : 4;
+      rect(ink, x, 20, 3, eyeHeight);
+      if (eyeHeight > 1) rect('#fff', x+1, 20, 1, 1);
+    });
+    rect('#a85069', 23, 26, 3, 1);
+    if (avatar.face === 2) {
+      rect('#e787a0', 16, 24, 4, 2);
+      rect('#e787a0', 29, 24, 4, 2);
+    }
+    if (avatar.accessory === 1) {
+      rect('#fff1a9', 27, 10, 7, 2);
+      rect('#fff1a9', 29, 8, 2, 6);
+    } else if (avatar.accessory === 2) {
+      rect('#f290b9', 26, 8, 9, 4);
+      rect('#ffe2ed', 29, 9, 3, 2);
+    } else if (avatar.accessory === 3) {
+      rect('#9ca6ee', 15, 7, 18, 2);
+      rect('#9ca6ee', 11, 17, 4, 8);
+      rect('#9ca6ee', 33, 17, 4, 8);
+    }
+  }
+
+  function updateAvatar(key, index) {
+    if (activeTheme() !== 'y2k' || !Object.hasOwn(AVATAR_OPTIONS, key)) return;
+    storeAvatar({ ...state.settings.avatar, [key]: index });
+  }
+
+  function storeAvatar(value) {
+    if (activeTheme() !== 'y2k') return;
+    const avatar = normalizeAvatar(value);
+    state.settings.avatar = avatar;
+    save();
+    for (const [key, index] of Object.entries(avatar)) {
+      const select = document.getElementById(`avatar-${key}`);
+      if (select) select.selectedIndex = index;
+    }
+    drawAvatar();
+  }
+
+  function randomizeAvatar() {
+    storeAvatar(Object.fromEntries(Object.entries(AVATAR_OPTIONS).map(([key, options]) => [key, Math.floor(Math.random() * options.length)])));
+  }
+
+  function resetAvatar() { storeAvatar(null); }
+
   function settingsHtml() {
-    return `<div class="split"><div class="card"><h2>本地资料</h2><div class="form"><label for="nickname">显示昵称</label><input id="nickname" maxlength="25" value="${enhEsc(state.name)}"><button class="btn" onclick="state.name=$('nickname').value.trim()||'学习者';save();alert('已保存')">保存昵称</button><button class="btn secondary" onclick="exportData()">导出学习数据 JSON</button><label for="importfile">导入学习数据 JSON</label><input type="file" accept="application/json" id="importfile" onchange="importData(event)"></div></div><div class="card"><h2>数据保存方式</h2><div class="tag">本机自动保存</div><p class="sub">无需登录。学习记录、学时和装饰保存在此浏览器中；换设备或清除浏览器数据前，请先导出 JSON 备份。已审核题库会自动在线更新。</p><p class="sub">累计有效学习：<strong>${formatDuration(totalSeconds(), true)}</strong></p><button class="btn outline" onclick="if(confirm('确定删除本机全部学习数据？')){localStorage.removeItem(dbKey);location.reload()}">清除本机数据</button></div></div><div class="card section"><h2>外观与装饰</h2><p class="sub">基础浅色始终可用。学习时长达到门槛后自动解锁对应主题。</p><div class="theme-grid">${themeOptionsHtml()}</div>${customEditorHtml()}</div>`;
+    return `<div class="split"><div class="card"><h2>本地资料</h2><div class="form"><label for="nickname">显示昵称</label><input id="nickname" maxlength="25" value="${enhEsc(state.name)}"><button class="btn" onclick="state.name=$('nickname').value.trim()||'学习者';save();alert('已保存')">保存昵称</button><button class="btn secondary" onclick="exportData()">导出学习数据 JSON</button><label for="importfile">导入学习数据 JSON</label><input type="file" accept="application/json" id="importfile" onchange="importData(event)"></div></div><div class="card"><h2>数据保存方式</h2><div class="tag">本机自动保存</div><p class="sub">无需登录。学习记录、学时和装饰保存在此浏览器中；换设备或清除浏览器数据前，请先导出 JSON 备份。已审核题库会自动在线更新。</p><p class="sub">累计有效学习：<strong>${formatDuration(totalSeconds(), true)}</strong></p><button class="btn outline" onclick="if(confirm('确定删除本机全部学习数据？')){localStorage.removeItem(dbKey);location.reload()}">清除本机数据</button></div></div><div class="card section"><h2>外观与装饰</h2><p class="sub">基础浅色始终可用。学习时长达到门槛后自动解锁对应主题。</p><div class="theme-grid">${themeOptionsHtml()}</div>${avatarStudioHtml()}${customEditorHtml()}</div>`;
   }
   function renderCalendar() { $('app').innerHTML = shell('学习日历', '每一次学习都有迹可循。点击日期查看当天时长、作答和正确率。', `<div class="grid"><div class="card"><div class="sub">累计学习</div><div class="stat">${formatDuration(totalSeconds(), true)}</div></div><div class="card"><div class="sub">本月学习</div><div class="stat">${formatDuration(Object.entries(state.dailyStudy).filter(([d]) => d.startsWith(`${calendarCursor.getFullYear()}-${String(calendarCursor.getMonth() + 1).padStart(2, '0')}`)).reduce((sum, [, s]) => sum + s, 0), true)}</div></div><div class="card"><div class="sub">本月打卡</div><div class="stat">${new Set(state.history.filter(x => String(x.day || '').startsWith(`${calendarCursor.getFullYear()}-${String(calendarCursor.getMonth() + 1).padStart(2, '0')}`)).map(x => x.day)).size} <small style="font-size:14px">天</small></div></div></div>${calendarHtml()}`); }
   function renderEnhanced() {
@@ -235,7 +406,10 @@
     if (page === 'home') app.innerHTML = shell('你的 N1 学习空间', '少一点压力，多一点扎实的进步。', homeHtml());
     else if (page === 'calendar') renderCalendar();
     else if (page === 'stats') app.innerHTML = shell('学习统计', '答题、时长与分年度考试正确率，一目了然。学习记录保存在当前设备。', statsHtml());
-    else if (page === 'settings') app.innerHTML = shell('设置与数据', '无需账号，学习记录自动保存在当前设备。', settingsHtml());
+    else if (page === 'settings') {
+      app.innerHTML = shell('设置与数据', '无需账号，学习记录自动保存在当前设备。', settingsHtml());
+      if (activeTheme() === 'y2k') drawAvatar();
+    }
     else app.innerHTML = shell({ practice: '题库练习', exam: '模拟考试', wrong: '错题本' }[page] || 'N1 LAB', page === 'practice' ? '选择题型，开始训练。当前为原创示范题与已审核在线题库。' : page === 'exam' ? '独立原创笔试练习；不包含听力，不代表 JLPT 官方模拟分数。' : '重新挑战做错的题，巩固薄弱知识点。', originalContent(page));
   }
   function originalContent(p) {
@@ -328,7 +502,7 @@
   window.addEventListener('beforeunload', flushStudy);
   window.addEventListener('pagehide', flushStudy);
   // Expose pure helpers and UI actions for regression tests and inline handlers.
-  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
+  Object.assign(globalThis, { n1Enhancements: { accuracy, examAccuracyGroups, totalSeconds, totalHours, dailySeconds, dailyQuote, formatDuration, activeTheme, unlocked, customTheme, migrateState, THEMES }, selectTheme, updateAvatar, randomizeAvatar, resetAvatar, describeTheme, applyCustomTheme, updateCustom, toggleSticker, resetCustom, removeCollage, uploadCollage, shiftCalendar, selectCalendarDay, tickStudy, flushStudy });
   render = renderEnhanced;
   const requestedPage = typeof location !== 'undefined' ? location.hash.slice(1) : '';
   if (navs.some(([id]) => id === requestedPage)) page = requestedPage;
