@@ -152,3 +152,63 @@ body { font-size: 17px; }
 @media (max-width: 460px) {
   .calendar .day .day-time { overflow-wrap: anywhere; }
 }
+
+body[data-theme="glass"] {
+  --surface: #ffffff8c;
+  --surface-soft: #ffffff65;
+  --nav-bg: #ffffffa6;
+  --glass-blur: blur(13px) saturate(1.25);
+  --glass-base: #f4e5f1;
+  --glass-a: #ffbfa2;
+  --glass-b: #f5bade;
+  --glass-c: #a9dce4;
+  --page-background: radial-gradient(ellipse at 16% 16%, var(--glass-a), transparent 43%),
+    radial-gradient(ellipse at 87% 23%, var(--glass-b), transparent 46%),
+    radial-gradient(ellipse at 65% 92%, var(--glass-c), transparent 56%), var(--glass-base);
+}
+body[data-theme="glass"][data-glass-background="ocean"] {
+  --glass-base: #e4edfc; --glass-a: #79dadd; --glass-b: #8baaf5; --glass-c: #b8a7f2;
+}
+body[data-theme="glass"][data-glass-background="mint"] {
+  --glass-base: #e9f5e9; --glass-a: #96dbc3; --glass-b: #d5e89b; --glass-c: #8ad4e2;
+}
+body[data-theme="glass"][data-glass-background="lilac"] {
+  --glass-base: #eee5fa; --glass-a: #c3a9fa; --glass-b: #efabd8; --glass-c: #a1b8fa;
+}
+body[data-theme="glass"] :is(.card, .tile, .pill, .quote-card, .hero) {
+  border: 1px solid #ffffffc9;
+  box-shadow: inset 0 1px 2px #fff, inset 0 -1px 2px #fff8, 0 12px 24px #34476f1c;
+}
+body[data-theme="glass"] .hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(125deg, #ffffffbc, #ffffff4d);
+}
+body[data-theme="glass"] .hero::before,
+body[data-theme="glass"] .hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid #ffffffb3;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 30% 22%, #fffffff0 0%, #ffffff32 15%, transparent 38%),
+    radial-gradient(ellipse at 68% 82%, #ffffffa6 0%, transparent 42%),
+    linear-gradient(150deg, #ffffff5e, #6287ae25 65%, #fff9);
+  box-shadow: inset 3px 4px 6px #fffd, inset -4px -6px 10px #576d8d38, 0 10px 19px #334a6924;
+  backdrop-filter: blur(3px) saturate(1.5);
+}
+body[data-theme="glass"] .hero::before {
+  width: 124px; height: 102px; right: 7%; top: -22px; transform: rotate(-24deg);
+}
+body[data-theme="glass"] .hero::after {
+  width: 63px; height: 55px; right: 24%; bottom: 9px; transform: rotate(23deg);
+}
+.glass-picker {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; font-size: 15px;
+}
+.glass-picker select {
+  min-height: 40px; padding: 4px 8px; border: 1px solid #fff; border-radius: 9px;
+  background-color: #fffd; color: var(--ink);
+}
